@@ -3,7 +3,7 @@
  * Plugin Name: Bricosat – Gruppi prodotto e Confezioni
  * Plugin URI: https://mloiacono.it
  * Description: Raggruppa le varianti Danea per prodotto padre in ricerca, catalogo e scheda prodotto WooCommerce.
- * Version: 1.4.3
+ * Version: 1.4.4
  * Author: Mloiacono.it
  * Author URI: https://mloiacono.it
  * Requires PHP: 8.0
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'BRICOSAT_PRODUCT_GROUPS_FILE', __FILE__ );
-define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.3' );
+define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.4' );
 
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-variant-titles.php';
