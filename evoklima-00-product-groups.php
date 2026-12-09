@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'BRICOSAT_PRODUCT_GROUPS_FILE', __FILE__ );
+define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.3.5' );
 
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-packaging.php';

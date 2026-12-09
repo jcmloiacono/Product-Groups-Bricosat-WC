@@ -32,7 +32,7 @@ final class Evoklima_Packaging_Admin {
 	}
 
 	public static function enqueue_script() {
-		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'packaging-admin.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), '1.3.0', true );
+		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'assets/js/packaging-admin.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION, true );
 	}
 
 	public static function sanitize( $submitted ) {

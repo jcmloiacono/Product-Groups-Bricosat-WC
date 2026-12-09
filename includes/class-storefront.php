@@ -120,8 +120,8 @@ final class Evoklima_Storefront {
 
 	public static function enqueue_assets() {
 		if ( is_singular( 'product' ) || 'search' === get_query_var( 'ek00_product_query' ) ) {
-			wp_enqueue_style( 'evoklima-00-product-groups', plugins_url( 'groups.css', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), '1.3.5' );
-			wp_enqueue_script( 'ek00-variant-table', plugins_url( 'variant-table.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), '1.3.5', true );
+			wp_enqueue_style( 'evoklima-00-product-groups', plugins_url( 'assets/css/product-groups.css', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION );
+			wp_enqueue_script( 'ek00-variant-table', plugins_url( 'assets/js/variant-table.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION, true );
 			wp_localize_script(
 				'ek00-variant-table',
 				'ek00VariantTable',
