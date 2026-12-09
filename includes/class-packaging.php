@@ -197,7 +197,7 @@ final class Evoklima_Packaging {
 	}
 
 	public static function selector_label( $option ) {
-		$surcharge = wp_specialchars_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES );
+		$surcharge = html_entity_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return self::label( $option ) . ' (+' . $surcharge . '/cad.)';
 	}
 
