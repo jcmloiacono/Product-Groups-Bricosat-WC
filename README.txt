@@ -1,34 +1,29 @@
 === Evoklima – Gruppi prodotto 00_ ===
+Stable tag: 1.4.0
+Requires PHP: 8.0
+Requires Plugins: WooCommerce
+Testato con WordPress 7.2 e WooCommerce 11.3.1.
 
-Versione 1.1.5: porta immagine e nome sopra il layer del tema, rendendo entrambi cliccabili verso la scheda del prodotto.
+== Funzionalità ==
 
-Plugin WooCommerce per sostituire gli snippet WPCode 28173, 28174 e 28175.
+* Raggruppa le varianti Danea per prodotto padre in catalogo, ricerca e scheda prodotto. Riconosce gli SKU padre con prefisso 00_ o suffisso _00 e usa i tag Danea e i nomi per individuare le varianti.
+* La ricerca per SKU di una variante porta al gruppo, dove il cliente può impostare quantità e confezione per ogni articolo.
+* In WooCommerce → Confezioni Danea si registrano codice, descrizione e supplemento unitario. Nel campo Libero 1 di Danea si indicano i codici disponibili per l'articolo, ad esempio BC1;BC2;B1.
+* La scheda prodotto mostra quantità e subtotali di ogni riga già nel carrello e consente di aggiornarla o rimuoverla. La scelta Senza confezione usa il prezzo base.
+* Il dettaglio dell'ordine mostra la confezione finale su ogni riga interessata e conserva gli importi registrati al checkout.
 
-== Cosa fa ==
+== Installazione e aggiornamento ==
 
-* Riconosce i prodotti padre dal prefisso SKU `00_`.
-* Individua le varianti soprattutto tramite i tag Danea `FI_<codice>_*`.
-  Esempio: `00_TZINCE` raggruppa i tag `FI_TZINCE_...`.
-* Nasconde i figli dalle pagine Shop, categoria e tag prodotto.
-* Estende la ricerca WooCommerce anche agli SKU e sostituisce una variante trovata con il padre del gruppo.
-* Visualizza una tabella con le varianti nella scheda del prodotto padre.
-* Nei risultati di ricerca conserva la scheda del padre e il suo link, senza trasformarla
-  in una tabella orizzontale.
+1. Installa e attiva WooCommerce.
+2. In WordPress, apri Plugin → Aggiungi nuovo → Carica plugin e seleziona il file ZIP. Se aggiorni un'installazione esistente, mantieni la cartella evoklima-00-product-groups.
+3. Il file principale è bricosat-product-groups.php. Se WordPress ha già attivato il plugin con il nome precedente, il caricatore evoklima-00-product-groups.php trasferisce l'attivazione al nuovo file al primo caricamento.
+4. Per una nuova installazione, attiva Evoklima – Gruppi prodotto 00_.
+5. Se il sito usa ancora gli snippet WPCode 28173, 28174 e 28175 per il raggruppamento, disattivali. Lo snippet 28176 gestisce il filtro laterale delle categorie.
+6. Verifica una ricerca per SKU, una categoria del negozio e una scheda con più confezioni.
 
-== Installazione sicura ==
+== Struttura ==
 
-1. Scarica il file ZIP e installalo da WordPress > Plugin > Aggiungi nuovo > Carica plugin.
-2. Prima di attivarlo in produzione, crea un backup o provalo in staging.
-3. Disattiva gli snippet WPCode 28173, 28174 e 28175.
-4. Attiva questo plugin.
-5. Verifica almeno: una ricerca per SKU, una categoria Shop e la scheda del prodotto `00_TZINCE`.
-
-Non disattivare lo snippet 28176: gestisce il filtro laterale delle categorie e non fa parte di questo plugin.
-Versione 1.1.7
---------------
-La ricerca per SKU figlio sostituisce il risultato con il padre 00_ anche
-quando non esiste un tag FI_. Il fallback è applicato soltanto quando il nome
-del figlio inizia con il nome completo del padre 00_ (esempio: CA91 ->
-00_Calpeda Cam). Il filtro del catalogo non rimuove più i figli durante una
-ricerca, così il padre può essere trovato e visualizzato.
-
+* bricosat-product-groups.php — ingresso del plugin e registrazione dei moduli.
+* includes/ — catalogo e ricerca, carrello, confezioni Danea e integrazione con WooCommerce.
+* templates/ — viste della scheda, dei risultati di ricerca e del pannello Confezioni Danea.
+* assets/css/ e assets/js/ — stili e interazioni del browser.
