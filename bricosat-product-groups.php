@@ -21,6 +21,7 @@ define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.4' );
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-variant-titles.php';
 require_once __DIR__ . '/includes/class-packaging.php';
+require_once __DIR__ . '/includes/class-danea-export.php';
 require_once __DIR__ . '/includes/class-group-cart.php';
 require_once __DIR__ . '/includes/class-storefront.php';
 
@@ -32,6 +33,7 @@ add_action( 'plugins_loaded', static function () {
 	Evoklima_00_Product_Groups::init();
 	Evoklima_Variant_Titles::init();
 	Evoklima_Packaging::init();
+	Bricosat_Danea_Export::init();
 	Evoklima_Group_Cart::init();
 	Evoklima_Storefront::init();
 
