@@ -22,9 +22,12 @@
 			const quantity = form.elements.quantity;
 			const packaging = form.elements.packaging;
 			const update = form.querySelector('.ek00-cart-update');
-			const packagingLabel = line.querySelector('.ek00-cart-summary-item span');
+			const name = line.querySelector('.ek00-cart-item-name');
+			const packagingLabel = line.querySelector('.ek00-cart-item-packaging');
 			const canChangePackaging = item.packagingOptions.length > 0;
 			line.querySelector('strong').textContent = item.sku;
+			name.textContent = item.name;
+			name.hidden = !item.name || item.name === item.sku;
 			packagingLabel.textContent = item.packaging;
 			packagingLabel.hidden = canChangePackaging;
 			line.querySelector('.ek00-cart-amount').innerHTML = item.subtotal;

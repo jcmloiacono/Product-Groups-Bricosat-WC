@@ -108,7 +108,7 @@ final class Evoklima_Storefront {
 
 	private static function render_variant_row( $product ) {
 		$form_id = wp_unique_id( 'ek00-cart-' );
-		$description = self::variant_description( $product );
+		$description = Evoklima_Variant_Titles::product_title( $product );
 		$purchasable = $product->is_purchasable() && $product->is_in_stock();
 		$can_add = $purchasable && $product->is_type( 'simple' );
 		$minimum = $product->get_min_purchase_quantity();
@@ -117,27 +117,6 @@ final class Evoklima_Storefront {
 		$on_backorder = $can_add && ( 'outofstock' === $product->get_stock_status() || $product->is_on_backorder( $minimum ) );
 		$total = $can_add ? Evoklima_Packaging::total_html( $product, $minimum ) : '–';
 		require dirname( __DIR__ ) . '/templates/variant-row.php';
-	}
-
-	private static function variant_description( $product ) {
-		$title = $product->get_name();
-		if ( 'Gomito Ottone Giallo MF' !== $title ) {
-			return $title;
-		}
-
-		// Danea uses the same title for this family and encodes the nominal size in the SKU.
-		$sizes = array(
-			'GG1MF'      => '1',
-			'GG1\\4MF'   => '1/4',
-			'GG3\\8MF'   => '3/8',
-			'GG1\\2MF'   => '1/2',
-			'GG3\\4MF'   => '3/4',
-			'GG11\\4MF'  => '1 1/4',
-			'GG11\\2MF'  => '1 1/2',
-			'GG2MF'      => '2',
-		);
-		$size = $sizes[ $product->get_sku() ] ?? '';
-		return '' === $size ? $title : $title . ' ' . $size . '″';
 	}
 
 	public static function enqueue_assets() {

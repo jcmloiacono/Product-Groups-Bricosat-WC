@@ -14,7 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<ul class="ek00-cart-summary-lines"></ul>
 	<template>
 		<li>
-			<div class="ek00-cart-summary-item"><strong></strong><span></span></div>
+			<div class="ek00-cart-summary-item">
+				<strong></strong><span class="ek00-cart-item-name"></span><span class="ek00-cart-item-packaging"></span>
+			</div>
 			<form class="ek00-cart-summary-controls" novalidate>
 				<fieldset>
 					<label class="ek00-cart-packaging" hidden><?php esc_html_e( 'Confezione', 'evoklima-00-groups' ); ?> <select name="packaging" disabled></select></label>

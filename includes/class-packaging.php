@@ -18,6 +18,7 @@ final class Evoklima_Packaging {
 		add_filter( 'woocommerce_store_api_add_to_cart_data', array( __CLASS__, 'store_api_packaging' ), 10, 2 );
 		add_filter( 'woocommerce_add_cart_item', array( __CLASS__, 'set_cart_product' ) );
 		add_filter( 'woocommerce_get_cart_item_from_session', array( __CLASS__, 'set_cart_product' ) );
+		add_action( 'woocommerce_restore_cart_item', array( __CLASS__, 'restore_cart_product' ), 10, 2 );
 		add_action( 'woocommerce_cart_loaded_from_session', array( __CLASS__, 'refresh_session_totals' ) );
 		foreach ( array( 'price', 'regular_price', 'sale_price' ) as $property ) {
 			add_filter( 'woocommerce_product_get_' . $property, array( __CLASS__, 'add_supplement' ), 100, 2 );
@@ -91,24 +92,35 @@ final class Evoklima_Packaging {
 	}
 
 	public static function set_cart_product( $item ) {
+		$product = $item['data'];
+		$title = Evoklima_Variant_Titles::product_title( $product );
+		$rename = $title !== $product->get_name();
 		$option = self::cart_option( $item );
 		$surcharge = $option['surcharge'] ?? null;
 		if ( doing_filter( 'woocommerce_get_cart_item_from_session' ) && $surcharge !== ( $item['_ek00_cart_surcharge'] ?? null ) ) {
 			self::$recalculate_cart = true;
 		}
+		// Keep the full title and packaging price on the cart line's own product object.
+		if ( $rename || $option || isset( self::$cart_prices[ $product ] ) ) {
+			$item['data'] = clone $product;
+		}
+		if ( $rename ) {
+			$item['data']->set_name( $title );
+		}
 		if ( $option ) {
-			// The same SKU can have different prices per cart line. Never change the catalog product object.
-			$item['data'] = clone $item['data'];
 			self::$cart_prices ??= new WeakMap();
 			self::$cart_prices[ $item['data'] ] = (float) $surcharge;
 			$item['_ek00_cart_surcharge'] = $surcharge;
 		} else {
-			if ( isset( self::$cart_prices[ $item['data'] ] ) ) {
-				$item['data'] = clone $item['data'];
-			}
 			unset( $item['_ek00_cart_surcharge'] );
 		}
 		return $item;
+	}
+
+	public static function restore_cart_product( $key, $cart ) {
+		$items = $cart->get_cart_contents();
+		$items[ $key ] = self::set_cart_product( $items[ $key ] );
+		$cart->set_cart_contents( $items );
 	}
 
 	public static function change_cart_packaging( $cart, $items, $key, $code, $quantity ) {

@@ -62,6 +62,7 @@ final class Evoklima_Group_Cart {
 				$groups[ $parent_id ]['items'][] = array(
 					'key'              => $key,
 					'sku'              => $product->get_sku() ?: $product->get_name(),
+					'name'             => $product->get_name(),
 					'packaging'        => Evoklima_Packaging::cart_packaging_label( $item ) ?: __( 'Senza confezione', 'evoklima-00-groups' ),
 					'packagingCode'    => $item[ Evoklima_Packaging::FIELD ] ?? '',
 					'packagingOptions' => Evoklima_Packaging::cart_selector_options( $item ),
