@@ -1,37 +1,28 @@
 <?php
-/**
- * Plugin Name: Evoklima – Gruppi prodotto 00_
- * Description: Raggruppa le varianti Danea per prodotto padre in ricerca, catalogo e scheda prodotto WooCommerce.
- * Version: 1.3.5
- * Author: Evoklima
- * Requires Plugins: woocommerce
- * Text Domain: evoklima-00-groups
- */
+/** Migrate installations that still use the original plugin entry point. */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BRICOSAT_PRODUCT_GROUPS_FILE', __FILE__ );
-define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.3.5' );
-
-require_once __DIR__ . '/includes/class-product-groups.php';
-require_once __DIR__ . '/includes/class-packaging.php';
-require_once __DIR__ . '/includes/class-group-cart.php';
-require_once __DIR__ . '/includes/class-storefront.php';
+require_once __DIR__ . '/bricosat-product-groups.php';
 
 add_action( 'plugins_loaded', static function () {
-	if ( ! class_exists( 'WooCommerce' ) ) {
-		return;
+	$legacy = plugin_basename( __FILE__ );
+	$current = plugin_basename( BRICOSAT_PRODUCT_GROUPS_FILE );
+
+	$active_plugins = (array) get_option( 'active_plugins', array() );
+	if ( in_array( $legacy, $active_plugins, true ) ) {
+		$active_plugins = array_map( static fn ( $plugin ) => $legacy === $plugin ? $current : $plugin, $active_plugins );
+		update_option( 'active_plugins', array_values( array_unique( $active_plugins ) ) );
 	}
 
-	Evoklima_00_Product_Groups::init();
-	Evoklima_Packaging::init();
-	Evoklima_Group_Cart::init();
-	Evoklima_Storefront::init();
-
-	if ( is_admin() ) {
-		require_once __DIR__ . '/includes/class-packaging-admin.php';
-		Evoklima_Packaging_Admin::init();
+	if ( is_multisite() ) {
+		$network_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+		if ( isset( $network_plugins[ $legacy ] ) ) {
+			$network_plugins[ $current ] ??= $network_plugins[ $legacy ];
+			unset( $network_plugins[ $legacy ] );
+			update_site_option( 'active_sitewide_plugins', $network_plugins );
+		}
 	}
-} );
+}, 5 );
