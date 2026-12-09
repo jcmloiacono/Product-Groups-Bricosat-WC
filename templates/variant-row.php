@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</td>
 	<td class="ek00-confezione">
 		<?php if ( $options ) : ?>
-			<?php Evoklima_Packaging::render_selector( $options, $form_id . '-confezione', $form_id ); ?>
+			<?php self::render_selector( $options, $form_id . '-confezione', $form_id ); ?>
 			<small class="ek00-confezione-description" aria-hidden="true"></small>
 		<?php else : ?>
 			<span aria-label="Nessuna confezione">–</span>

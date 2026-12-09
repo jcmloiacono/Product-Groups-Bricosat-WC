@@ -26,11 +26,6 @@ final class Evoklima_Packaging {
 		add_action( 'woocommerce_check_cart_items', array( __CLASS__, 'check_cart' ) );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'save_order_packaging' ), 10, 3 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hide_order_packaging_meta' ) );
-		add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'redirect_group_form' ) );
-		add_filter( 'woocommerce_product_add_to_cart_url', array( __CLASS__, 'option_product_url' ), 10, 2 );
-		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'option_product_text' ), 10, 2 );
-		add_filter( 'woocommerce_product_supports', array( __CLASS__, 'option_product_supports' ), 10, 3 );
-		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'standalone_selector' ) );
 		add_action( 'wc_ajax_ek00_packaging_total', array( __CLASS__, 'send_total' ) );
 	}
 
@@ -201,7 +196,7 @@ final class Evoklima_Packaging {
 		return $option['code'] . ' – ' . $option['description'];
 	}
 
-	private static function selector_label( $option ) {
+	public static function selector_label( $option ) {
 		$surcharge = wp_specialchars_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES );
 		return self::label( $option ) . ' (+' . $surcharge . '/cad.)';
 	}
@@ -265,38 +260,6 @@ final class Evoklima_Packaging {
 
 	public static function hide_order_packaging_meta( $keys ) {
 		return array_merge( $keys, array( self::ORDER_CODE, self::ORDER_UNIT_SURCHARGE ) );
-	}
-
-	public static function redirect_group_form( $url ) {
-		if ( $url || empty( $_POST['ek00_group_form'] ) || 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) ) {
-			return $url;
-		}
-		return wp_validate_redirect( wp_get_raw_referer() ?: wc_get_cart_url(), wc_get_cart_url() );
-	}
-
-	public static function option_product_url( $url, $product ) {
-		return self::options_for( $product ) ? $product->get_permalink() : $url;
-	}
-
-	public static function option_product_text( $text, $product ) {
-		return self::options_for( $product ) && $product->is_in_stock() ? __( 'Scegli confezione', 'evoklima-00-groups' ) : $text;
-	}
-
-	public static function option_product_supports( $supported, $feature, $product ) {
-		return 'ajax_add_to_cart' === $feature && self::options_for( $product ) ? false : $supported;
-	}
-
-	public static function standalone_selector() {
-		global $product;
-		$options = self::options_for( $product );
-		if ( $options ) {
-			$id = wp_unique_id( 'ek00-confezione-' );
-			require __DIR__ . '/templates/standalone-packaging.php';
-		}
-	}
-
-	public static function render_selector( $options, $id, $form_id = '' ) {
-		require __DIR__ . '/templates/packaging-selector.php';
 	}
 
 	public static function total_html( $product, $quantity, $option = null ) {

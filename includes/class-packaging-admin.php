@@ -32,7 +32,7 @@ final class Evoklima_Packaging_Admin {
 	}
 
 	public static function enqueue_script() {
-		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'packaging-admin.js', __FILE__ ), array(), '1.3.0', true );
+		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'packaging-admin.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), '1.3.0', true );
 	}
 
 	public static function sanitize( $submitted ) {
@@ -66,12 +66,12 @@ final class Evoklima_Packaging_Admin {
 
 	public static function render() {
 		$rows = array_values( (array) get_option( Evoklima_Packaging::OPTION, array() ) );
-		require __DIR__ . '/templates/admin/packaging-settings.php';
+		require dirname( __DIR__ ) . '/templates/admin/packaging-settings.php';
 	}
 
 	private static function row( $index, $row ) {
 		$name = Evoklima_Packaging::OPTION . '[' . $index . ']';
 		$surcharge = isset( $row['surcharge'] ) ? wc_format_localized_decimal( $row['surcharge'] ) : '';
-		require __DIR__ . '/templates/admin/packaging-row.php';
+		require dirname( __DIR__ ) . '/templates/admin/packaging-row.php';
 	}
 }
