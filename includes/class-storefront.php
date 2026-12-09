@@ -132,14 +132,14 @@ final class Evoklima_Storefront {
 					'cartUpdateUrl'    => wp_make_link_relative( rest_url( 'wc/store/v1/cart/update-item' ) ),
 					'cartRemoveUrl'    => wp_make_link_relative( rest_url( 'wc/store/v1/cart/remove-item' ) ),
 					'cartPackagingUrl' => WC_AJAX::get_endpoint( 'ek00_update_cart_packaging' ),
-					'cartEmpty'        => __( 'Nessuna variante di questo gruppo nel carrello.', 'evoklima-00-groups' ),
-					'cartUnavailable'  => __( 'Riepilogo del carrello non disponibile.', 'evoklima-00-groups' ),
-					'cartUpdated'      => __( 'Quantità aggiornata.', 'evoklima-00-groups' ),
-					'cartSaving'       => __( 'Salvataggio in corso…', 'evoklima-00-groups' ),
-					'cartPackagingUpdated' => __( 'Confezione aggiornata.', 'evoklima-00-groups' ),
-					'cartPackagingMerged'  => __( 'Confezione aggiornata. Le quantità della stessa confezione sono state unite.', 'evoklima-00-groups' ),
-					'cartRemoved'      => __( 'Riga rimossa dal carrello.', 'evoklima-00-groups' ),
-					'cartUpdateError'  => __( 'Impossibile aggiornare il carrello. Riprova.', 'evoklima-00-groups' ),
+					'cartEmpty'        => __( 'Nessuna variante di questo gruppo nel carrello.', 'bricosat-group' ),
+					'cartUnavailable'  => __( 'Riepilogo del carrello non disponibile.', 'bricosat-group' ),
+					'cartUpdated'      => __( 'Quantità aggiornata.', 'bricosat-group' ),
+					'cartSaving'       => __( 'Salvataggio in corso…', 'bricosat-group' ),
+					'cartPackagingUpdated' => __( 'Confezione aggiornata.', 'bricosat-group' ),
+					'cartPackagingMerged'  => __( 'Confezione aggiornata. Le quantità della stessa confezione sono state unite.', 'bricosat-group' ),
+					'cartRemoved'      => __( 'Riga rimossa dal carrello.', 'bricosat-group' ),
+					'cartUpdateError'  => __( 'Impossibile aggiornare il carrello. Riprova.', 'bricosat-group' ),
 				)
 			);
 		}
@@ -157,7 +157,7 @@ final class Evoklima_Storefront {
 	}
 
 	public static function option_product_text( $text, $product ) {
-		return Evoklima_Packaging::options_for( $product ) && $product->is_in_stock() ? __( 'Scegli confezione', 'evoklima-00-groups' ) : $text;
+		return Evoklima_Packaging::options_for( $product ) && $product->is_in_stock() ? __( 'Scegli confezione', 'bricosat-group' ) : $text;
 	}
 
 	public static function option_product_supports( $supported, $feature, $product ) {

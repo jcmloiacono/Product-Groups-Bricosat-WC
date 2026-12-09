@@ -1,5 +1,5 @@
-=== Evoklima – Gruppi prodotto 00_ ===
-Stable tag: 1.4.2
+=== Bricosat – Gruppi prodotto e Confezioni ===
+Stable tag: 1.4.3
 Requires PHP: 8.0
 Requires Plugins: WooCommerce
 Testato con WordPress 7.2 e WooCommerce 11.3.1.
@@ -18,7 +18,7 @@ Testato con WordPress 7.2 e WooCommerce 11.3.1.
 1. Installa e attiva WooCommerce.
 2. In WordPress, apri Plugin → Aggiungi nuovo → Carica plugin e seleziona il file ZIP. Se aggiorni un'installazione esistente, mantieni la cartella evoklima-00-product-groups.
 3. Il file principale è bricosat-product-groups.php. Se WordPress ha già attivato il plugin con il nome precedente, il caricatore evoklima-00-product-groups.php trasferisce l'attivazione al nuovo file al primo caricamento.
-4. Per una nuova installazione, attiva Evoklima – Gruppi prodotto 00_.
+4. Per una nuova installazione, attiva Bricosat – Gruppi prodotto e Confezioni.
 5. Se il sito usa ancora gli snippet WPCode 28173, 28174 e 28175 per il raggruppamento, disattivali. Lo snippet 28176 gestisce il filtro laterale delle categorie.
 6. Verifica una ricerca per SKU, una categoria del negozio e una scheda con più confezioni.
 

@@ -1,10 +1,10 @@
-# Product Groups for WooCommerce
+# Bricosat – Gruppi prodotto e Confezioni
 
 ## English
 
 A WooCommerce plugin for organizing related products imported from Danea Easyfatt. It presents product families together in the catalog and provides a table for choosing individual items on the product page.
 
-This is a store-specific implementation for Evoklima. Its grouping rules, metadata and parts of its presentation reflect that store's catalog and WoodMart setup.
+This is a store-specific implementation for Bricosat. Its grouping rules, metadata and parts of its presentation reflect that store's catalog and WoodMart setup.
 
 ### Features
 
@@ -30,7 +30,7 @@ The existing `README.txt` describes the original store's migration from specific
 
 Plugin WooCommerce per organizzare prodotti correlati importati da Danea Easyfatt. Presenta le famiglie di prodotti nel catalogo e mostra una tabella per scegliere i singoli articoli nella scheda prodotto.
 
-È una soluzione personalizzata per il negozio Evoklima. Le regole di raggruppamento, i metadati e parte della presentazione riflettono il catalogo e la configurazione WoodMart del negozio.
+È una soluzione personalizzata per il negozio Bricosat. Le regole di raggruppamento, i metadati e parte della presentazione riflettono il catalogo e la configurazione WoodMart del negozio.
 
 ### Funzionalità
 
