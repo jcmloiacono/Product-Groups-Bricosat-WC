@@ -11,6 +11,7 @@ Testato con WordPress 7.2 e WooCommerce 11.3.1.
 * In WooCommerce → Confezioni Danea si registrano codice, descrizione e supplemento unitario. Nel campo Libero 1 di Danea si indicano i codici disponibili per l'articolo, ad esempio BC1;BC2;B1.
 * La scheda prodotto mostra quantità e subtotali di ogni riga già nel carrello. Il cambio di confezione si salva automaticamente. La scelta Senza confezione usa il prezzo base.
 * Il dettaglio dell'ordine mostra la confezione finale su ogni riga interessata e conserva gli importi registrati al checkout.
+* Nell'esportazione ordini di Raneri Danea, le righe con una confezione includono una nota nel formato codice confezione-codice prodottoXPzquantità, ad esempio BC1-GG3\4MFXPz5.
 * Per i Gomiti Ottone Giallo MF con titolo Danea generico, la misura ricavata dallo SKU compare anche nel carrello e nel checkout. I nuovi ordini salvano il titolo completo.
 
 == Installazione e aggiornamento ==

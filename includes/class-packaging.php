@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Evoklima_Packaging {
 	const OPTION = 'ek00_packaging';
 	const FIELD = 'ek00_packaging_code';
-	private const ORDER_CODE = '_ek00_packaging_code';
+	public const ORDER_CODE = '_ek00_packaging_code';
 	private const ORDER_UNIT_SURCHARGE = '_ek00_packaging_unit_surcharge';
 	private static $cart_prices;
 	private static $recalculate_cart = false;
