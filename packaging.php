@@ -291,21 +291,12 @@ final class Evoklima_Packaging {
 		$options = self::options_for( $product );
 		if ( $options ) {
 			$id = wp_unique_id( 'ek00-confezione-' );
-			echo '<p class="ek00-standalone-confezione"><label for="' . esc_attr( $id ) . '">' . esc_html__( 'Confezione', 'evoklima-00-groups' ) . '</label> ';
-			self::render_selector( $options, $id );
-			echo '</p>';
+			require __DIR__ . '/templates/standalone-packaging.php';
 		}
 	}
 
 	public static function render_selector( $options, $id, $form_id = '' ) {
-		?>
-		<select name="<?php echo esc_attr( self::FIELD ); ?>" id="<?php echo esc_attr( $id ); ?>" <?php if ( $form_id ) : ?>form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> aria-label="<?php esc_attr_e( 'Confezione', 'evoklima-00-groups' ); ?>">
-			<option value="" selected><?php esc_html_e( 'Senza confezione', 'evoklima-00-groups' ); ?></option>
-			<?php foreach ( $options as $option ) : ?>
-				<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $option['description'] ); ?>"><?php echo esc_html( self::selector_label( $option ) ); ?></option>
-			<?php endforeach; ?>
-		</select>
-		<?php
+		require __DIR__ . '/templates/packaging-selector.php';
 	}
 
 	public static function total_html( $product, $quantity, $option = null ) {

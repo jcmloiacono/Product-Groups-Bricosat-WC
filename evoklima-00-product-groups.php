@@ -481,9 +481,7 @@ final class Evoklima_00_Product_Groups {
 		}
 		self::$single_table_rendered = true;
 		$title = self::catalog()['family_titles'][ $product->get_id() ] ?? $product->get_name();
-		echo '<div class="ek00-group ek00-single"><h3>' . esc_html( sprintf( 'Varianti di “%s”', $title ) ) . '</h3>';
-		self::render_variant_table( $rows, $product->get_id() );
-		echo '</div>';
+		require __DIR__ . '/templates/single-group.php';
 	}
 
 	public static function group_stock_label( $labels ) {
@@ -508,7 +506,7 @@ final class Evoklima_00_Product_Groups {
 		}
 
 		global $product;
-		return self::variants_for_parent( $product ) && $product->is_visible() ? __DIR__ . '/search-group.php' : $template;
+		return self::variants_for_parent( $product ) && $product->is_visible() ? __DIR__ . '/templates/search-group.php' : $template;
 	}
 
 	public static function render_search_group( $product ) {
@@ -525,14 +523,7 @@ final class Evoklima_00_Product_Groups {
 				}
 			}
 		}
-		echo '<div class="ek00-search-heading">';
-		echo '<a class="ek00-search-image" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $title ) . '">' . $image_product->get_image( 'woocommerce_thumbnail' ) . '</a>';
-		echo '<div><h2 class="ek00-parent-name"><a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></h2>';
-		if ( self::is_parent( $product ) ) {
-			echo '<span class="ek00-family-code">' . esc_html( $product->get_sku() ) . '</span>';
-		}
-		echo '</div></div>';
-		self::render_variant_table( $rows, $product->get_id() );
+		require __DIR__ . '/templates/search-group-details.php';
 	}
 
 	private static function cart_group_id( $item ) {
@@ -620,56 +611,7 @@ final class Evoklima_00_Product_Groups {
 			echo '<p class="ek00-empty">Nessuna variante trovata.</p>';
 			return;
 		}
-		?>
-		<section class="ek00-cart-summary" data-cart-group="<?php echo esc_attr( $group_id ); ?>" <?php if ( is_singular( 'product' ) ) : ?>data-show-empty<?php endif; ?> aria-label="<?php esc_attr_e( 'Già nel carrello', 'evoklima-00-groups' ); ?>" hidden>
-			<div class="ek00-cart-summary-heading">
-				<strong><?php esc_html_e( 'Già nel carrello', 'evoklima-00-groups' ); ?></strong>
-				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Vai al carrello', 'evoklima-00-groups' ); ?></a>
-			</div>
-			<p class="ek00-cart-summary-message" aria-live="polite" hidden></p>
-			<ul class="ek00-cart-summary-lines"></ul>
-			<template>
-				<li>
-					<div class="ek00-cart-summary-item"><strong></strong><span></span></div>
-					<form class="ek00-cart-summary-controls" novalidate>
-						<fieldset>
-							<label class="ek00-cart-packaging" hidden><?php esc_html_e( 'Confezione', 'evoklima-00-groups' ); ?> <select name="packaging" disabled></select></label>
-							<label><?php esc_html_e( 'Qtà', 'evoklima-00-groups' ); ?> <input type="number" name="quantity" required></label>
-							<button type="submit" class="ek00-cart-update"><?php esc_html_e( 'Aggiorna', 'evoklima-00-groups' ); ?></button>
-							<button type="button" class="ek00-cart-remove"><?php esc_html_e( 'Rimuovi', 'evoklima-00-groups' ); ?></button>
-						</fieldset>
-					</form>
-					<div class="ek00-cart-line-subtotal">
-						<span><?php esc_html_e( 'Subtotale', 'evoklima-00-groups' ); ?></span>
-						<strong class="ek00-cart-amount"></strong>
-					</div>
-				</li>
-			</template>
-			<p class="ek00-cart-group-total" aria-live="polite" aria-atomic="true" hidden>
-				<strong><?php esc_html_e( 'Totale gruppo', 'evoklima-00-groups' ); ?></strong>
-				<strong class="ek00-cart-amount"></strong>
-			</p>
-			<p class="ek00-cart-summary-feedback" role="status" hidden></p>
-		</section>
-		<div class="ek00-scroll" tabindex="0" role="region" aria-label="Varianti">
-			<table class="ek00-variants-table">
-				<thead><tr>
-					<th scope="col">Cod.</th>
-					<th scope="col" class="ek00-description">Descrizione</th>
-					<th scope="col">Qtà da inserire</th>
-					<th scope="col">Confezione</th>
-					<th scope="col">Prezzo totale</th>
-					<th scope="col"><span class="screen-reader-text">Carrello</span></th>
-				</tr></thead>
-				<tbody>
-					<?php foreach ( $rows as $row ) : ?>
-						<?php $child = wc_get_product( $row->ID ); ?>
-						<?php if ( $child ) { self::render_variant_row( $child ); } ?>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-		<?php
+		require __DIR__ . '/templates/variant-table.php';
 	}
 
 	private static function render_variant_row( $product ) {
@@ -681,52 +623,7 @@ final class Evoklima_00_Product_Groups {
 		$options = $can_add ? Evoklima_Packaging::options_for( $product ) : array();
 		$on_backorder = $can_add && ( 'outofstock' === $product->get_stock_status() || $product->is_on_backorder( $minimum ) );
 		$total = $can_add ? Evoklima_Packaging::total_html( $product, $minimum ) : '–';
-		?>
-		<tr class="ek00-variant-row">
-			<th scope="row" class="ek00-sku"><?php echo esc_html( $product->get_sku() ); ?></th>
-			<td class="ek00-description"><?php echo esc_html( $product->get_name() ); ?></td>
-			<td>
-				<?php if ( $can_add && ! $product->is_sold_individually() ) : ?>
-					<span class="ek00-stepper">
-						<button type="button" data-ek00-step="-1" aria-label="Diminuisci">−</button>
-						<input type="number" name="quantity" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $minimum ); ?>" min="<?php echo esc_attr( $minimum ); ?>" <?php if ( $maximum > 0 ) : ?>max="<?php echo esc_attr( $maximum ); ?>"<?php endif; ?> step="1" aria-label="Quantità" required>
-						<button type="button" data-ek00-step="1" aria-label="Aumenta">+</button>
-					</span>
-				<?php else : ?>
-					<?php echo esc_html( $can_add ? $minimum : '–' ); ?>
-				<?php endif; ?>
-			</td>
-			<td class="ek00-confezione">
-				<?php if ( $options ) : ?>
-					<?php Evoklima_Packaging::render_selector( $options, $form_id . '-confezione', $form_id ); ?>
-					<small class="ek00-confezione-description" aria-hidden="true"></small>
-				<?php else : ?>
-					<span aria-label="Nessuna confezione">–</span>
-				<?php endif; ?>
-			</td>
-			<td><output class="ek00-price" aria-live="polite" aria-atomic="true"><?php echo wp_kses_post( $total ); ?></output></td>
-			<td>
-				<?php if ( $can_add ) : ?>
-					<form method="post" id="<?php echo esc_attr( $form_id ); ?>" class="ek00-purchase-form">
-						<input type="hidden" name="add-to-cart" value="<?php echo esc_attr( $product->get_id() ); ?>">
-						<input type="hidden" name="ek00_group_form" value="1">
-						<?php wp_referer_field(); ?>
-						<?php if ( $product->is_sold_individually() ) : ?>
-							<input type="hidden" name="quantity" value="<?php echo esc_attr( $minimum ); ?>">
-						<?php endif; ?>
-						<button type="submit" class="ek00-add">Aggiungi</button>
-					</form>
-					<?php if ( $on_backorder ) : ?>
-						<small class="ek00-backorder">Su ordinazione</small>
-					<?php endif; ?>
-				<?php elseif ( $purchasable ) : ?>
-					<a class="ek00-add" href="<?php echo esc_url( $product->add_to_cart_url() ); ?>"><?php echo esc_html( $product->add_to_cart_text() ); ?></a>
-				<?php else : ?>
-					<span class="ek00-unavailable">Non disponibile</span>
-				<?php endif; ?>
-			</td>
-		</tr>
-		<?php
+		require __DIR__ . '/templates/variant-row.php';
 	}
 
 	public static function styles() {
