@@ -18,6 +18,7 @@ final class Evoklima_Packaging {
 		add_filter( 'woocommerce_store_api_add_to_cart_data', array( __CLASS__, 'store_api_packaging' ), 10, 2 );
 		add_filter( 'woocommerce_add_cart_item', array( __CLASS__, 'set_cart_product' ) );
 		add_filter( 'woocommerce_get_cart_item_from_session', array( __CLASS__, 'set_cart_product' ) );
+		add_action( 'woocommerce_restore_cart_item', array( __CLASS__, 'restore_cart_product' ), 10, 2 );
 		add_action( 'woocommerce_cart_loaded_from_session', array( __CLASS__, 'refresh_session_totals' ) );
 		foreach ( array( 'price', 'regular_price', 'sale_price' ) as $property ) {
 			add_filter( 'woocommerce_product_get_' . $property, array( __CLASS__, 'add_supplement' ), 100, 2 );
@@ -26,11 +27,6 @@ final class Evoklima_Packaging {
 		add_action( 'woocommerce_check_cart_items', array( __CLASS__, 'check_cart' ) );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'save_order_packaging' ), 10, 3 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hide_order_packaging_meta' ) );
-		add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'redirect_group_form' ) );
-		add_filter( 'woocommerce_product_add_to_cart_url', array( __CLASS__, 'option_product_url' ), 10, 2 );
-		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'option_product_text' ), 10, 2 );
-		add_filter( 'woocommerce_product_supports', array( __CLASS__, 'option_product_supports' ), 10, 3 );
-		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'standalone_selector' ) );
 		add_action( 'wc_ajax_ek00_packaging_total', array( __CLASS__, 'send_total' ) );
 	}
 
@@ -96,24 +92,35 @@ final class Evoklima_Packaging {
 	}
 
 	public static function set_cart_product( $item ) {
+		$product = $item['data'];
+		$title = Evoklima_Variant_Titles::product_title( $product );
+		$rename = $title !== $product->get_name();
 		$option = self::cart_option( $item );
 		$surcharge = $option['surcharge'] ?? null;
 		if ( doing_filter( 'woocommerce_get_cart_item_from_session' ) && $surcharge !== ( $item['_ek00_cart_surcharge'] ?? null ) ) {
 			self::$recalculate_cart = true;
 		}
+		// Keep the full title and packaging price on the cart line's own product object.
+		if ( $rename || $option || isset( self::$cart_prices[ $product ] ) ) {
+			$item['data'] = clone $product;
+		}
+		if ( $rename ) {
+			$item['data']->set_name( $title );
+		}
 		if ( $option ) {
-			// The same SKU can have different prices per cart line. Never change the catalog product object.
-			$item['data'] = clone $item['data'];
 			self::$cart_prices ??= new WeakMap();
 			self::$cart_prices[ $item['data'] ] = (float) $surcharge;
 			$item['_ek00_cart_surcharge'] = $surcharge;
 		} else {
-			if ( isset( self::$cart_prices[ $item['data'] ] ) ) {
-				$item['data'] = clone $item['data'];
-			}
 			unset( $item['_ek00_cart_surcharge'] );
 		}
 		return $item;
+	}
+
+	public static function restore_cart_product( $key, $cart ) {
+		$items = $cart->get_cart_contents();
+		$items[ $key ] = self::set_cart_product( $items[ $key ] );
+		$cart->set_cart_contents( $items );
 	}
 
 	public static function change_cart_packaging( $cart, $items, $key, $code, $quantity ) {
@@ -201,8 +208,8 @@ final class Evoklima_Packaging {
 		return $option['code'] . ' – ' . $option['description'];
 	}
 
-	private static function selector_label( $option ) {
-		$surcharge = wp_specialchars_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES );
+	public static function selector_label( $option ) {
+		$surcharge = html_entity_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return self::label( $option ) . ' (+' . $surcharge . '/cad.)';
 	}
 
@@ -265,47 +272,6 @@ final class Evoklima_Packaging {
 
 	public static function hide_order_packaging_meta( $keys ) {
 		return array_merge( $keys, array( self::ORDER_CODE, self::ORDER_UNIT_SURCHARGE ) );
-	}
-
-	public static function redirect_group_form( $url ) {
-		if ( $url || empty( $_POST['ek00_group_form'] ) || 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) ) {
-			return $url;
-		}
-		return wp_validate_redirect( wp_get_raw_referer() ?: wc_get_cart_url(), wc_get_cart_url() );
-	}
-
-	public static function option_product_url( $url, $product ) {
-		return self::options_for( $product ) ? $product->get_permalink() : $url;
-	}
-
-	public static function option_product_text( $text, $product ) {
-		return self::options_for( $product ) && $product->is_in_stock() ? __( 'Scegli confezione', 'evoklima-00-groups' ) : $text;
-	}
-
-	public static function option_product_supports( $supported, $feature, $product ) {
-		return 'ajax_add_to_cart' === $feature && self::options_for( $product ) ? false : $supported;
-	}
-
-	public static function standalone_selector() {
-		global $product;
-		$options = self::options_for( $product );
-		if ( $options ) {
-			$id = wp_unique_id( 'ek00-confezione-' );
-			echo '<p class="ek00-standalone-confezione"><label for="' . esc_attr( $id ) . '">' . esc_html__( 'Confezione', 'evoklima-00-groups' ) . '</label> ';
-			self::render_selector( $options, $id );
-			echo '</p>';
-		}
-	}
-
-	public static function render_selector( $options, $id, $form_id = '' ) {
-		?>
-		<select name="<?php echo esc_attr( self::FIELD ); ?>" id="<?php echo esc_attr( $id ); ?>" <?php if ( $form_id ) : ?>form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> aria-label="<?php esc_attr_e( 'Confezione', 'evoklima-00-groups' ); ?>">
-			<option value="" selected><?php esc_html_e( 'Senza confezione', 'evoklima-00-groups' ); ?></option>
-			<?php foreach ( $options as $option ) : ?>
-				<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $option['description'] ); ?>"><?php echo esc_html( self::selector_label( $option ) ); ?></option>
-			<?php endforeach; ?>
-		</select>
-		<?php
 	}
 
 	public static function total_html( $product, $quantity, $option = null ) {

@@ -1,0 +1,57 @@
+<?php
+/** Product group variants and cart summary. */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<section class="ek00-cart-summary" data-cart-group="<?php echo esc_attr( $group_id ); ?>" <?php if ( is_singular( 'product' ) ) : ?>data-show-empty<?php endif; ?> aria-label="<?php esc_attr_e( 'Già nel carrello', 'evoklima-00-groups' ); ?>" hidden>
+	<div class="ek00-cart-summary-heading">
+		<strong><?php esc_html_e( 'Già nel carrello', 'evoklima-00-groups' ); ?></strong>
+		<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Vai al carrello', 'evoklima-00-groups' ); ?></a>
+	</div>
+	<p class="ek00-cart-summary-message" aria-live="polite" hidden></p>
+	<ul class="ek00-cart-summary-lines"></ul>
+	<template>
+		<li>
+			<div class="ek00-cart-summary-item">
+				<strong></strong><span class="ek00-cart-item-name"></span><span class="ek00-cart-item-packaging"></span>
+			</div>
+			<form class="ek00-cart-summary-controls" novalidate>
+				<fieldset>
+					<label class="ek00-cart-packaging" hidden><?php esc_html_e( 'Confezione', 'evoklima-00-groups' ); ?> <select name="packaging" disabled></select></label>
+					<label><?php esc_html_e( 'Qtà', 'evoklima-00-groups' ); ?> <input type="number" name="quantity" required></label>
+					<button type="submit" class="ek00-cart-update"><?php esc_html_e( 'Aggiorna', 'evoklima-00-groups' ); ?></button>
+					<button type="button" class="ek00-cart-remove"><?php esc_html_e( 'Rimuovi', 'evoklima-00-groups' ); ?></button>
+				</fieldset>
+			</form>
+			<div class="ek00-cart-line-subtotal">
+				<span><?php esc_html_e( 'Subtotale', 'evoklima-00-groups' ); ?></span>
+				<strong class="ek00-cart-amount"></strong>
+			</div>
+		</li>
+	</template>
+	<p class="ek00-cart-group-total" aria-live="polite" aria-atomic="true" hidden>
+		<strong><?php esc_html_e( 'Totale gruppo', 'evoklima-00-groups' ); ?></strong>
+		<strong class="ek00-cart-amount"></strong>
+	</p>
+	<p class="ek00-cart-summary-feedback" role="status" hidden></p>
+</section>
+<div class="ek00-scroll" tabindex="0" role="region" aria-label="Varianti">
+	<table class="ek00-variants-table">
+		<thead><tr>
+			<th scope="col">Cod.</th>
+			<th scope="col" class="ek00-description">Descrizione</th>
+			<th scope="col">Qtà da inserire</th>
+			<th scope="col">Confezione</th>
+			<th scope="col">Prezzo totale</th>
+			<th scope="col"><span class="screen-reader-text">Carrello</span></th>
+		</tr></thead>
+		<tbody>
+			<?php foreach ( $rows as $row ) : ?>
+				<?php $child = wc_get_product( $row->ID ); ?>
+				<?php if ( $child ) { self::render_variant_row( $child ); } ?>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+</div>

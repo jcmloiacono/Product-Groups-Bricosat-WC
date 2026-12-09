@@ -32,7 +32,7 @@ final class Evoklima_Packaging_Admin {
 	}
 
 	public static function enqueue_script() {
-		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'packaging-admin.js', __FILE__ ), array(), '1.3.0', true );
+		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'assets/js/packaging-admin.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION, true );
 	}
 
 	public static function sanitize( $submitted ) {
@@ -66,39 +66,12 @@ final class Evoklima_Packaging_Admin {
 
 	public static function render() {
 		$rows = array_values( (array) get_option( Evoklima_Packaging::OPTION, array() ) );
-		?>
-		<div class="wrap">
-			<h1>Confezioni Danea</h1>
-			<p>Usa gli stessi codici di <strong>Libero 1</strong> in Danea. Per un articolo con più confezioni, separa i codici con un punto e virgola, ad esempio <code>BC1;BC2;B1</code>.</p>
-			<p>Il supplemento viene aggiunto a ogni unità, con la stessa impostazione fiscale del prezzo del prodotto.</p>
-			<?php settings_errors(); ?>
-			<form method="post" action="options.php">
-				<?php settings_fields( Evoklima_Packaging::OPTION ); ?>
-				<input type="hidden" name="<?php echo esc_attr( Evoklima_Packaging::OPTION ); ?>[_empty]" value="">
-				<table class="widefat striped" id="ek00-packaging-settings">
-					<thead><tr><th scope="col">Codice</th><th scope="col">Descrizione</th><th scope="col">Supplemento unitario (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th><th scope="col"><span class="screen-reader-text">Azioni</span></th></tr></thead>
-					<tbody data-next="<?php echo esc_attr( count( $rows ) ); ?>">
-						<?php foreach ( $rows as $index => $row ) { self::row( $index, $row ); } ?>
-					</tbody>
-				</table>
-				<template id="ek00-packaging-row"><?php self::row( '__index__', array() ); ?></template>
-				<p><button type="button" class="button" id="ek00-add-packaging">Aggiungi confezione</button></p>
-				<?php submit_button(); ?>
-			</form>
-		</div>
-		<?php
+		require dirname( __DIR__ ) . '/templates/admin/packaging-settings.php';
 	}
 
 	private static function row( $index, $row ) {
 		$name = Evoklima_Packaging::OPTION . '[' . $index . ']';
 		$surcharge = isset( $row['surcharge'] ) ? wc_format_localized_decimal( $row['surcharge'] ) : '';
-		?>
-		<tr>
-			<td><input type="text" name="<?php echo esc_attr( $name . '[code]' ); ?>" value="<?php echo esc_attr( $row['code'] ?? '' ); ?>" maxlength="32" aria-label="Codice" placeholder="BC1"></td>
-			<td><input type="text" class="regular-text" name="<?php echo esc_attr( $name . '[description]' ); ?>" value="<?php echo esc_attr( $row['description'] ?? '' ); ?>" aria-label="Descrizione"></td>
-			<td><input type="text" inputmode="decimal" name="<?php echo esc_attr( $name . '[surcharge]' ); ?>" value="<?php echo esc_attr( $surcharge ); ?>" aria-label="Supplemento unitario" placeholder="0,50"></td>
-			<td><button type="button" class="button-link-delete" data-remove-packaging>Rimuovi</button></td>
-		</tr>
-		<?php
+		require dirname( __DIR__ ) . '/templates/admin/packaging-row.php';
 	}
 }

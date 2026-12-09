@@ -1,0 +1,179 @@
+<?php
+/** WooCommerce display hooks, view data, and storefront assets. */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class Evoklima_Storefront {
+	private static $single_table_rendered = false;
+
+	public static function init() {
+		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'remove_parent_add_to_cart' ), 1 );
+		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'remove_parent_price' ), 1 );
+		add_filter( 'woocommerce_get_stock_html', array( __CLASS__, 'hide_parent_stock_html' ), 10, 2 );
+		add_action( 'woodmart_after_product_content', array( __CLASS__, 'render_single_variants' ), 5 );
+		add_action( 'woocommerce_after_single_product_summary', array( __CLASS__, 'render_single_variants' ), 5 );
+		add_filter( 'woodmart_product_label_output', array( __CLASS__, 'group_stock_label' ), 20 );
+		add_filter( 'wc_get_template_part', array( __CLASS__, 'search_group_template' ), 10, 3 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'redirect_group_form' ) );
+		add_filter( 'woocommerce_product_add_to_cart_url', array( __CLASS__, 'option_product_url' ), 10, 2 );
+		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'option_product_text' ), 10, 2 );
+		add_filter( 'woocommerce_product_supports', array( __CLASS__, 'option_product_supports' ), 10, 3 );
+		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'standalone_selector' ) );
+	}
+
+	public static function remove_parent_add_to_cart() {
+		global $product;
+		if ( Evoklima_00_Product_Groups::is_parent( $product ) || Evoklima_00_Product_Groups::variants_for_parent( $product ) ) {
+			remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
+		}
+	}
+
+	public static function remove_parent_price() {
+		global $product;
+		if ( Evoklima_00_Product_Groups::is_parent( $product ) || Evoklima_00_Product_Groups::variants_for_parent( $product ) ) {
+			remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
+		}
+	}
+
+	public static function hide_parent_stock_html( $html, $product ) {
+		return Evoklima_00_Product_Groups::is_parent( $product ) ? '' : $html;
+	}
+
+	public static function render_single_variants() {
+		global $product;
+		if ( self::$single_table_rendered || ! $product instanceof WC_Product || get_queried_object_id() !== $product->get_id() ) {
+			return;
+		}
+		$rows = Evoklima_00_Product_Groups::variants_for_parent( $product );
+		if ( ! $rows && ! Evoklima_00_Product_Groups::is_parent( $product ) ) {
+			return;
+		}
+		self::$single_table_rendered = true;
+		$title = Evoklima_00_Product_Groups::title_for( $product );
+		require dirname( __DIR__ ) . '/templates/single-group.php';
+	}
+
+	public static function group_stock_label( $labels ) {
+		global $product;
+		if ( ! is_singular( 'product' ) || ! $product instanceof WC_Product || get_queried_object_id() !== $product->get_id() || $product->is_in_stock() ) {
+			return $labels;
+		}
+		foreach ( Evoklima_00_Product_Groups::variants_for_parent( $product ) as $row ) {
+			$variant = wc_get_product( $row->ID );
+			if ( $variant && $variant->is_in_stock() && $variant->is_purchasable() ) {
+				return array_filter( $labels, static function ( $label ) {
+					return ! str_contains( $label, 'out-of-stock product-label' );
+				} );
+			}
+		}
+		return $labels;
+	}
+
+	public static function search_group_template( $template, $slug, $name ) {
+		if ( 'content' !== $slug || 'product' !== $name || 'search' !== get_query_var( 'ek00_product_query' ) || ! in_the_loop() || wc_get_loop_prop( 'is_shortcode' ) ) {
+			return $template;
+		}
+
+		global $product;
+		return Evoklima_00_Product_Groups::variants_for_parent( $product ) && $product->is_visible() ? dirname( __DIR__ ) . '/templates/search-group.php' : $template;
+	}
+
+	public static function render_search_group( $product ) {
+		$url = $product->get_permalink();
+		$title = Evoklima_00_Product_Groups::title_for( $product );
+		$rows = Evoklima_00_Product_Groups::variants_for_parent( $product );
+		$image_product = $product;
+		if ( ! $product->get_image_id() ) {
+			foreach ( $rows as $row ) {
+				$variant = wc_get_product( $row->ID );
+				if ( $variant && $variant->get_image_id() ) {
+					$image_product = $variant;
+					break;
+				}
+			}
+		}
+		require dirname( __DIR__ ) . '/templates/search-group-details.php';
+	}
+
+	private static function render_variant_table( $rows, $group_id ) {
+		if ( ! $rows ) {
+			echo '<p class="ek00-empty">Nessuna variante trovata.</p>';
+			return;
+		}
+		require dirname( __DIR__ ) . '/templates/variant-table.php';
+	}
+
+	private static function render_variant_row( $product ) {
+		$form_id = wp_unique_id( 'ek00-cart-' );
+		$description = Evoklima_Variant_Titles::product_title( $product );
+		$purchasable = $product->is_purchasable() && $product->is_in_stock();
+		$can_add = $purchasable && $product->is_type( 'simple' );
+		$minimum = $product->get_min_purchase_quantity();
+		$maximum = $product->get_max_purchase_quantity();
+		$options = $can_add ? Evoklima_Packaging::options_for( $product ) : array();
+		$on_backorder = $can_add && ( 'outofstock' === $product->get_stock_status() || $product->is_on_backorder( $minimum ) );
+		$total = $can_add ? Evoklima_Packaging::total_html( $product, $minimum ) : '–';
+		require dirname( __DIR__ ) . '/templates/variant-row.php';
+	}
+
+	public static function enqueue_assets() {
+		if ( is_singular( 'product' ) || 'search' === get_query_var( 'ek00_product_query' ) ) {
+			wp_enqueue_style( 'evoklima-00-product-groups', plugins_url( 'assets/css/product-groups.css', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION );
+			wp_enqueue_script( 'ek00-variant-table', plugins_url( 'assets/js/variant-table.js', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION, true );
+			wp_localize_script(
+				'ek00-variant-table',
+				'ek00VariantTable',
+				array(
+					'totalUrl'         => WC_AJAX::get_endpoint( 'ek00_packaging_total' ),
+					'cartUrl'          => WC_AJAX::get_endpoint( 'ek00_group_cart' ),
+					'cartUpdateUrl'    => wp_make_link_relative( rest_url( 'wc/store/v1/cart/update-item' ) ),
+					'cartRemoveUrl'    => wp_make_link_relative( rest_url( 'wc/store/v1/cart/remove-item' ) ),
+					'cartPackagingUrl' => WC_AJAX::get_endpoint( 'ek00_update_cart_packaging' ),
+					'cartEmpty'        => __( 'Nessuna variante di questo gruppo nel carrello.', 'evoklima-00-groups' ),
+					'cartUnavailable'  => __( 'Riepilogo del carrello non disponibile.', 'evoklima-00-groups' ),
+					'cartUpdated'      => __( 'Quantità aggiornata.', 'evoklima-00-groups' ),
+					'cartSaving'       => __( 'Salvataggio in corso…', 'evoklima-00-groups' ),
+					'cartPackagingUpdated' => __( 'Confezione aggiornata.', 'evoklima-00-groups' ),
+					'cartPackagingMerged'  => __( 'Confezione aggiornata. Le quantità della stessa confezione sono state unite.', 'evoklima-00-groups' ),
+					'cartRemoved'      => __( 'Riga rimossa dal carrello.', 'evoklima-00-groups' ),
+					'cartUpdateError'  => __( 'Impossibile aggiornare il carrello. Riprova.', 'evoklima-00-groups' ),
+				)
+			);
+		}
+	}
+
+	public static function redirect_group_form( $url ) {
+		if ( $url || empty( $_POST['ek00_group_form'] ) || 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) ) {
+			return $url;
+		}
+		return wp_validate_redirect( wp_get_raw_referer() ?: wc_get_cart_url(), wc_get_cart_url() );
+	}
+
+	public static function option_product_url( $url, $product ) {
+		return Evoklima_Packaging::options_for( $product ) ? $product->get_permalink() : $url;
+	}
+
+	public static function option_product_text( $text, $product ) {
+		return Evoklima_Packaging::options_for( $product ) && $product->is_in_stock() ? __( 'Scegli confezione', 'evoklima-00-groups' ) : $text;
+	}
+
+	public static function option_product_supports( $supported, $feature, $product ) {
+		return 'ajax_add_to_cart' === $feature && Evoklima_Packaging::options_for( $product ) ? false : $supported;
+	}
+
+	public static function standalone_selector() {
+		global $product;
+		$options = Evoklima_Packaging::options_for( $product );
+		if ( $options ) {
+			$id = wp_unique_id( 'ek00-confezione-' );
+			require dirname( __DIR__ ) . '/templates/standalone-packaging.php';
+		}
+	}
+
+	public static function render_selector( $options, $id, $form_id = '' ) {
+		require dirname( __DIR__ ) . '/templates/packaging-selector.php';
+	}
+}
