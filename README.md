@@ -19,7 +19,7 @@ This is a store-specific implementation for Bricosat. Its grouping rules, metada
 Requires WordPress, WooCommerce and PHP 8.0 or later. Some display integrations are specific to the WoodMart theme. The plugin expects catalog conventions and imported metadata used by the original store, so compatibility with another catalog or theme must be checked before use.
 
 1. Back up the site and test in a staging environment.
-2. Place the plugin files together in a folder under `wp-content/plugins/`, or install a ZIP containing that folder.
+2. Place the files in `wp-content/plugins/bricosat-product-group/`, or install a ZIP containing that folder. When replacing an installation in `evoklima-00-product-groups`, deactivate the old copy before activating the new one. Packaging settings are stored in the WordPress database.
 3. Activate WooCommerce and then the plugin.
 4. Configure packaging codes, descriptions and surcharges under **WooCommerce > Confezioni Danea**. Product packaging codes are read from `meta_easyfatt_libero_1`.
 5. Check catalog visibility, SKU search, grouped products, cart totals and orders against the store's data before production use.
@@ -45,7 +45,7 @@ Plugin WooCommerce per organizzare prodotti correlati importati da Danea Easyfat
 Sono necessari WordPress, WooCommerce e PHP 8.0 o successivo. Alcune integrazioni grafiche sono specifiche del tema WoodMart. Il plugin si basa sulle convenzioni e sui metadati importati del negozio originale: prima di usarlo altrove occorre verificarne la compatibilità con il catalogo e il tema.
 
 1. Esegui un backup e verifica il plugin in un ambiente di staging.
-2. Inserisci i file del plugin in una cartella all'interno di `wp-content/plugins/`, oppure installa uno ZIP che contenga la cartella.
+2. Inserisci i file in `wp-content/plugins/bricosat-product-group/`, oppure installa uno ZIP con quella cartella. Se sostituisci un'installazione in `evoklima-00-product-groups`, disattiva la copia precedente prima di attivare quella nuova. Le impostazioni delle confezioni sono salvate nel database di WordPress.
 3. Attiva WooCommerce e poi il plugin.
 4. Configura codici, descrizioni e supplementi in **WooCommerce > Confezioni Danea**. I codici associati ai prodotti vengono letti da `meta_easyfatt_libero_1`.
 5. Prima dell'uso in produzione, verifica visibilità del catalogo, ricerca per SKU, raggruppamenti, totali del carrello e ordini con i dati del negozio.
