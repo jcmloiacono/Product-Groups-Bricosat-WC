@@ -1,12 +1,14 @@
 <?php
 /**
- * Plugin Name: Evoklima – Gruppi prodotto 00_
+ * Plugin Name: Bricosat – Gruppi prodotto e Confezioni
+ * Plugin URI: https://mloiacono.it
  * Description: Raggruppa le varianti Danea per prodotto padre in ricerca, catalogo e scheda prodotto WooCommerce.
- * Version: 1.4.2
- * Author: Evoklima
+ * Version: 1.4.4
+ * Author: Mloiacono.it
+ * Author URI: https://mloiacono.it
  * Requires PHP: 8.0
  * Requires Plugins: woocommerce
- * Text Domain: evoklima-00-groups
+ * Text Domain: bricosat-group
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'BRICOSAT_PRODUCT_GROUPS_FILE', __FILE__ );
-define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.2' );
+define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.4' );
 
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-variant-titles.php';

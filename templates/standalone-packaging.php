@@ -6,6 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <p class="ek00-standalone-confezione">
-	<label for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Confezione', 'evoklima-00-groups' ); ?></label>
+	<label for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Confezione', 'bricosat-group' ); ?></label>
 	<?php self::render_selector( $options, $id ); ?>
 </p>

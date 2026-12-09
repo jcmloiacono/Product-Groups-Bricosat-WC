@@ -33,7 +33,7 @@ final class Evoklima_Group_Cart {
 		}
 		$items = $cart->get_cart();
 		if ( ! isset( $items[ $key ] ) || ! Evoklima_00_Product_Groups::cart_group_id( $items[ $key ]['product_id'] ) || (float) $previous_quantity !== (float) $items[ $key ]['quantity'] ) {
-			wp_send_json_error( array( 'message' => __( 'La riga è cambiata. Controlla il carrello e riprova.', 'evoklima-00-groups' ) ), 409 );
+			wp_send_json_error( array( 'message' => __( 'La riga è cambiata. Controlla il carrello e riprova.', 'bricosat-group' ) ), 409 );
 		}
 		$result = Evoklima_Packaging::change_cart_packaging( $cart, $items, $key, Evoklima_Packaging::code( wp_unslash( $packaging ) ), wc_stock_amount( $quantity ) );
 		if ( is_wp_error( $result ) ) {
@@ -63,7 +63,7 @@ final class Evoklima_Group_Cart {
 					'key'              => $key,
 					'sku'              => $product->get_sku() ?: $product->get_name(),
 					'name'             => $product->get_name(),
-					'packaging'        => Evoklima_Packaging::cart_packaging_label( $item ) ?: __( 'Senza confezione', 'evoklima-00-groups' ),
+					'packaging'        => Evoklima_Packaging::cart_packaging_label( $item ) ?: __( 'Senza confezione', 'bricosat-group' ),
 					'packagingCode'    => $item[ Evoklima_Packaging::FIELD ] ?? '',
 					'packagingOptions' => Evoklima_Packaging::cart_selector_options( $item ),
 					'quantity'         => wc_stock_amount( $item['quantity'] ),
