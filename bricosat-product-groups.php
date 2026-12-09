@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Evoklima – Gruppi prodotto 00_
  * Description: Raggruppa le varianti Danea per prodotto padre in ricerca, catalogo e scheda prodotto WooCommerce.
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: Evoklima
  * Requires PHP: 8.0
  * Requires Plugins: woocommerce
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'BRICOSAT_PRODUCT_GROUPS_FILE', __FILE__ );
-define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.0' );
+define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.1' );
 
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-packaging.php';

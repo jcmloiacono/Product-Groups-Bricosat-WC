@@ -156,6 +156,7 @@ final class Evoklima_Storefront {
 					'cartEmpty'        => __( 'Nessuna variante di questo gruppo nel carrello.', 'evoklima-00-groups' ),
 					'cartUnavailable'  => __( 'Riepilogo del carrello non disponibile.', 'evoklima-00-groups' ),
 					'cartUpdated'      => __( 'Quantità aggiornata.', 'evoklima-00-groups' ),
+					'cartSaving'       => __( 'Salvataggio in corso…', 'evoklima-00-groups' ),
 					'cartPackagingUpdated' => __( 'Confezione aggiornata.', 'evoklima-00-groups' ),
 					'cartPackagingMerged'  => __( 'Confezione aggiornata. Le quantità della stessa confezione sono state unite.', 'evoklima-00-groups' ),
 					'cartRemoved'      => __( 'Riga rimossa dal carrello.', 'evoklima-00-groups' ),

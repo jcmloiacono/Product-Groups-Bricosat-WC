@@ -4,7 +4,8 @@
 	let cartRequest;
 	let cartTimer;
 	let cartNonces;
-	let editingCart = false;
+	let cartEdit;
+	let waitingForCart = false;
 
 	function renderCartSummary(summary, { items = [], total = '' }, failed = false) {
 		const state = JSON.stringify([items, total, failed]);
@@ -49,9 +50,9 @@
 			quantity.max = item.limits.maximum;
 			quantity.step = item.limits.multiple_of;
 			quantity.readOnly = !item.limits.editable;
-			update.hidden = !item.limits.editable && !canChangePackaging;
+			update.hidden = !item.limits.editable;
 			update.disabled = true;
-			form.querySelector('fieldset').disabled = editingCart;
+			form.querySelector('fieldset').disabled = Boolean(cartEdit);
 			return line;
 		}));
 		list.hidden = items.length === 0;
@@ -88,28 +89,29 @@
 
 	function scheduleCartSummary() {
 		clearTimeout(cartTimer);
-		if (!editingCart) cartTimer = setTimeout(refreshCartSummary, 100);
+		if (!cartEdit) cartTimer = setTimeout(refreshCartSummary, 100);
 	}
 
 	function setCartEditing(busy) {
-		editingCart = busy;
 		for (const fieldset of document.querySelectorAll('.ek00-cart-summary-controls fieldset')) {
 			fieldset.disabled = busy;
 		}
 	}
 
-	async function editCartLine(form, remove) {
-		if (editingCart || !cartNonces) return;
+	async function editCartLine(form, action) {
+		if (!cartNonces) return false;
 		const quantity = form.elements.quantity;
 		const packaging = form.elements.packaging;
-		const quantityChanged = quantity.valueAsNumber !== Number(form.dataset.quantity);
-		const packagingChanged = !remove && !packaging.disabled && packaging.value !== form.dataset.packaging;
-		if (!remove && ((!quantityChanged && !packagingChanged) || (quantityChanged && !quantity.reportValidity()))) return;
+		const previousQuantity = Number(form.dataset.quantity);
+		const remove = action === 'remove';
+		const packagingChanged = action === 'packaging';
+		if (action === 'quantity' && (quantity.valueAsNumber === previousQuantity || !quantity.reportValidity())) return false;
+		if (packagingChanged && packaging.value === form.dataset.packaging) return false;
 
 		const summary = form.closest('.ek00-cart-summary');
 		const feedback = summary.querySelector('.ek00-cart-summary-feedback');
 		const data = { key: form.dataset.cartKey };
-		if (!remove) data.quantity = quantity.valueAsNumber;
+		if (!remove) data.quantity = quantity.validity.valid ? quantity.valueAsNumber : previousQuantity;
 		let url = remove ? ek00VariantTable.cartRemoveUrl : ek00VariantTable.cartUpdateUrl;
 		let headers = {
 			'Content-Type': 'application/json',
@@ -127,7 +129,9 @@
 				nonce: cartNonces.packaging,
 			});
 		}
-		feedback.hidden = true;
+		feedback.textContent = ek00VariantTable.cartSaving;
+		feedback.classList.remove('is-error');
+		feedback.hidden = false;
 		clearTimeout(cartTimer);
 		cartRequest?.abort();
 		setCartEditing(true);
@@ -137,7 +141,7 @@
 		let message = remove ? ek00VariantTable.cartRemoved : ek00VariantTable.cartUpdated;
 		let errorMessage = ek00VariantTable.cartUpdateError;
 		try {
-			const response = await fetch(url, { method: 'POST', cache: 'no-store', headers, body });
+			const response = await fetch(url, { method: 'POST', cache: 'no-store', headers, body, keepalive: packagingChanged });
 			const result = await response.json();
 			saved = response.ok && (!packagingChanged || result.success);
 			if (packagingChanged && saved) {
@@ -168,24 +172,59 @@
 				?? fallback?.querySelector('.ek00-cart-remove, a[href], input[name="quantity"]');
 			target?.focus();
 		}
+		return saved;
+	}
+
+	function saveCartLine(form, action) {
+		if (!cartEdit) {
+			cartEdit = editCartLine(form, action).finally(() => { cartEdit = null; });
+		}
+	}
+
+	async function afterCartEdit(event, resume) {
+		if (!cartEdit) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		if (waitingForCart) return;
+		waitingForCart = true;
+		const saved = await cartEdit;
+		waitingForCart = false;
+		if (saved) resume();
 	}
 
 	document.addEventListener('submit', (event) => {
+		const purchase = event.target;
+		if (!purchase.matches('.ek00-purchase-form')) return;
+		const submitter = event.submitter;
+		afterCartEdit(event, () => {
+			if (purchase.isConnected) purchase.requestSubmit(submitter ?? undefined);
+		});
+	}, true);
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('.ek00-cart-summary-heading a[href], a.ek00-add[href]');
+		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		afterCartEdit(event, () => window.location.assign(link.href));
+	}, true);
+	document.addEventListener('submit', (event) => {
 		if (!event.target.matches('.ek00-cart-summary-controls')) return;
 		event.preventDefault();
-		editCartLine(event.target, false);
+		saveCartLine(event.target, 'quantity');
 	});
 	document.addEventListener('click', (event) => {
 		const remove = event.target.closest('.ek00-cart-remove');
-		if (remove) editCartLine(remove.form, true);
+		if (remove) saveCartLine(remove.form, 'remove');
+	});
+	document.addEventListener('change', (event) => {
+		const packaging = event.target;
+		if (packaging.matches('.ek00-cart-summary-controls select[name="packaging"]')) {
+			saveCartLine(packaging.form, 'packaging');
+		}
 	});
 	document.addEventListener('input', (event) => {
-		if (!event.target.matches('.ek00-cart-summary-controls input[name="quantity"], .ek00-cart-summary-controls select')) return;
-		const form = event.target.form;
-		const { quantity, packaging } = form.elements;
-		const quantityChanged = quantity.valueAsNumber !== Number(form.dataset.quantity);
-		const packagingChanged = !packaging.disabled && packaging.value !== form.dataset.packaging;
-		form.querySelector('.ek00-cart-update').disabled = quantityChanged ? !quantity.validity.valid : !packagingChanged;
+		const quantity = event.target;
+		if (!quantity.matches('.ek00-cart-summary-controls input[name="quantity"]')) return;
+		const form = quantity.form;
+		form.querySelector('.ek00-cart-update').disabled = !quantity.validity.valid || quantity.valueAsNumber === Number(form.dataset.quantity);
 	});
 
 	scheduleCartSummary();
