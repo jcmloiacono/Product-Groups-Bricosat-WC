@@ -1,0 +1,266 @@
+(() => {
+	const pending = new WeakMap();
+	const cartSummaryState = new WeakMap();
+	let cartRequest;
+	let cartTimer;
+	let cartNonces;
+	let editingCart = false;
+
+	function renderCartSummary(summary, { items = [], total = '' }, failed = false) {
+		const state = JSON.stringify([items, total, failed]);
+		if (cartSummaryState.get(summary) === state) return;
+		cartSummaryState.set(summary, state);
+
+		const list = summary.querySelector('.ek00-cart-summary-lines');
+		const message = summary.querySelector('.ek00-cart-summary-message');
+		const template = summary.querySelector('template');
+		const groupTotal = summary.querySelector('.ek00-cart-group-total');
+		list.replaceChildren(...items.map((item) => {
+			const line = template.content.firstElementChild.cloneNode(true);
+			const form = line.querySelector('form');
+			const quantity = form.elements.quantity;
+			const packaging = form.elements.packaging;
+			const update = form.querySelector('.ek00-cart-update');
+			const packagingLabel = line.querySelector('.ek00-cart-summary-item span');
+			const canChangePackaging = item.packagingOptions.length > 0;
+			line.querySelector('strong').textContent = item.sku;
+			packagingLabel.textContent = item.packaging;
+			packagingLabel.hidden = canChangePackaging;
+			line.querySelector('.ek00-cart-amount').innerHTML = item.subtotal;
+			form.dataset.cartKey = item.key;
+			form.dataset.quantity = item.quantity;
+			form.dataset.packaging = item.packagingCode;
+			form.setAttribute('aria-label', `${item.sku} · ${item.packaging}`);
+			if (canChangePackaging) {
+				for (const { code, label } of item.packagingOptions) {
+					packaging.add(new Option(label, code));
+				}
+				if (![...packaging.options].some((option) => option.value === item.packagingCode)) {
+					const unavailable = new Option(item.packaging, item.packagingCode);
+					unavailable.disabled = true;
+					packaging.add(unavailable, 0);
+				}
+				packaging.value = item.packagingCode;
+				packaging.disabled = false;
+				packaging.closest('label').hidden = false;
+			}
+			quantity.value = item.quantity;
+			quantity.min = item.limits.minimum;
+			quantity.max = item.limits.maximum;
+			quantity.step = item.limits.multiple_of;
+			quantity.readOnly = !item.limits.editable;
+			update.hidden = !item.limits.editable && !canChangePackaging;
+			update.disabled = true;
+			form.querySelector('fieldset').disabled = editingCart;
+			return line;
+		}));
+		list.hidden = items.length === 0;
+		message.hidden = items.length > 0;
+		message.textContent = failed ? ek00VariantTable.cartUnavailable : ek00VariantTable.cartEmpty;
+		groupTotal.hidden = failed;
+		groupTotal.querySelector('.ek00-cart-amount').innerHTML = total;
+		summary.hidden = !items.length && !summary.hasAttribute('data-show-empty');
+	}
+
+	async function refreshCartSummary() {
+		const summaries = document.querySelectorAll('.ek00-cart-summary');
+		if (!summaries.length) return;
+
+		cartRequest?.abort();
+		const request = new AbortController();
+		cartRequest = request;
+		try {
+			const response = await fetch(ek00VariantTable.cartUrl, { method: 'POST', signal: request.signal, cache: 'no-store' });
+			const result = await response.json();
+			if (request.signal.aborted) return;
+			if (!response.ok || !result.success) throw new Error('Cart unavailable');
+			cartNonces = result.data.nonces;
+			for (const summary of summaries) {
+				renderCartSummary(summary, result.data.groups[summary.dataset.cartGroup] ?? { total: result.data.emptyTotal });
+			}
+		} catch (error) {
+			if (!request.signal.aborted) {
+				cartNonces = null;
+				for (const summary of summaries) renderCartSummary(summary, {}, true);
+			}
+		}
+	}
+
+	function scheduleCartSummary() {
+		clearTimeout(cartTimer);
+		if (!editingCart) cartTimer = setTimeout(refreshCartSummary, 100);
+	}
+
+	function setCartEditing(busy) {
+		editingCart = busy;
+		for (const fieldset of document.querySelectorAll('.ek00-cart-summary-controls fieldset')) {
+			fieldset.disabled = busy;
+		}
+	}
+
+	async function editCartLine(form, remove) {
+		if (editingCart || !cartNonces) return;
+		const quantity = form.elements.quantity;
+		const packaging = form.elements.packaging;
+		const quantityChanged = quantity.valueAsNumber !== Number(form.dataset.quantity);
+		const packagingChanged = !remove && !packaging.disabled && packaging.value !== form.dataset.packaging;
+		if (!remove && ((!quantityChanged && !packagingChanged) || (quantityChanged && !quantity.reportValidity()))) return;
+
+		const summary = form.closest('.ek00-cart-summary');
+		const feedback = summary.querySelector('.ek00-cart-summary-feedback');
+		const data = { key: form.dataset.cartKey };
+		if (!remove) data.quantity = quantity.valueAsNumber;
+		let url = remove ? ek00VariantTable.cartRemoveUrl : ek00VariantTable.cartUpdateUrl;
+		let headers = {
+			'Content-Type': 'application/json',
+			'Nonce': cartNonces.cart,
+			'X-WP-Nonce': cartNonces.rest,
+		};
+		let body = JSON.stringify(data);
+		if (packagingChanged) {
+			url = ek00VariantTable.cartPackagingUrl;
+			headers = {};
+			body = new URLSearchParams({
+				...data,
+				packaging: packaging.value,
+				previous_quantity: form.dataset.quantity,
+				nonce: cartNonces.packaging,
+			});
+		}
+		feedback.hidden = true;
+		clearTimeout(cartTimer);
+		cartRequest?.abort();
+		setCartEditing(true);
+
+		let saved = false;
+		let updatedKey = data.key;
+		let message = remove ? ek00VariantTable.cartRemoved : ek00VariantTable.cartUpdated;
+		let errorMessage = ek00VariantTable.cartUpdateError;
+		try {
+			const response = await fetch(url, { method: 'POST', cache: 'no-store', headers, body });
+			const result = await response.json();
+			saved = response.ok && (!packagingChanged || result.success);
+			if (packagingChanged && saved) {
+				updatedKey = result.data.key;
+				message = result.data.merged ? ek00VariantTable.cartPackagingMerged : ek00VariantTable.cartPackagingUpdated;
+			}
+			if (packagingChanged && !saved && result.data?.message) errorMessage = result.data.message;
+		} catch (error) {
+			saved = false;
+		}
+
+		if (!saved) {
+			quantity.value = form.dataset.quantity;
+			packaging.value = form.dataset.packaging;
+			form.querySelector('.ek00-cart-update').disabled = true;
+		}
+		await refreshCartSummary();
+		setCartEditing(false);
+		feedback.textContent = saved ? message : errorMessage;
+		feedback.hidden = false;
+		feedback.classList.toggle('is-error', !saved);
+		if (saved && window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+
+		if (document.activeElement === document.body || summary.contains(document.activeElement)) {
+			const sameLine = Array.from(summary.querySelectorAll('form')).find((candidate) => candidate.dataset.cartKey === updatedKey);
+			const fallback = summary.hidden ? summary.nextElementSibling : summary;
+			const target = sameLine?.querySelector(packagingChanged ? 'select' : 'input')
+				?? fallback?.querySelector('.ek00-cart-remove, a[href], input[name="quantity"]');
+			target?.focus();
+		}
+	}
+
+	document.addEventListener('submit', (event) => {
+		if (!event.target.matches('.ek00-cart-summary-controls')) return;
+		event.preventDefault();
+		editCartLine(event.target, false);
+	});
+	document.addEventListener('click', (event) => {
+		const remove = event.target.closest('.ek00-cart-remove');
+		if (remove) editCartLine(remove.form, true);
+	});
+	document.addEventListener('input', (event) => {
+		if (!event.target.matches('.ek00-cart-summary-controls input[name="quantity"], .ek00-cart-summary-controls select')) return;
+		const form = event.target.form;
+		const { quantity, packaging } = form.elements;
+		const quantityChanged = quantity.valueAsNumber !== Number(form.dataset.quantity);
+		const packagingChanged = !packaging.disabled && packaging.value !== form.dataset.packaging;
+		form.querySelector('.ek00-cart-update').disabled = quantityChanged ? !quantity.validity.valid : !packagingChanged;
+	});
+
+	scheduleCartSummary();
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) scheduleCartSummary();
+	});
+	window.addEventListener('focus', scheduleCartSummary);
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') scheduleCartSummary();
+	});
+	document.body.addEventListener('wc-blocks_added_to_cart', scheduleCartSummary);
+	document.body.addEventListener('wc-blocks_removed_from_cart', scheduleCartSummary);
+	if (window.jQuery) {
+		window.jQuery(document.body).on('added_to_cart removed_from_cart updated_wc_div', scheduleCartSummary);
+		window.jQuery(document).on('wdShopPageInit wdBackHistory wdLoadMoreLoadProducts', scheduleCartSummary);
+	}
+
+	function updateTotal(row) {
+		const form = row.querySelector('.ek00-purchase-form');
+		const output = row.querySelector('.ek00-price');
+		if (!form || !output) return;
+
+		const previous = pending.get(row);
+		if (previous) {
+			clearTimeout(previous.timer);
+			previous.request.abort();
+		}
+		const choice = form.elements.ek00_packaging_code;
+		const quantity = form.elements.quantity;
+		const description = row.querySelector('.ek00-confezione-description');
+		if (description) description.textContent = choice.selectedOptions[0]?.dataset.description ?? '';
+		if (!quantity.checkValidity()) {
+			output.textContent = '–';
+			output.removeAttribute('aria-busy');
+			return;
+		}
+
+		const request = new AbortController();
+		const data = new URLSearchParams({
+			product_id: form.elements['add-to-cart'].value,
+			quantity: quantity.value,
+			ek00_packaging_code: choice?.value ?? '',
+		});
+		output.setAttribute('aria-busy', 'true');
+		output.textContent = '…';
+		const timer = setTimeout(async () => {
+			try {
+				const response = await fetch(ek00VariantTable.totalUrl, { method: 'POST', body: data, signal: request.signal });
+				const result = await response.json();
+				if (request.signal.aborted) return;
+				if (result.success) output.innerHTML = result.data.total;
+				else output.textContent = '–';
+			} catch (error) {
+				if (!request.signal.aborted) output.textContent = '–';
+			} finally {
+				if (!request.signal.aborted) output.removeAttribute('aria-busy');
+			}
+		}, 140);
+		pending.set(row, { timer, request });
+	}
+
+	document.addEventListener('click', (event) => {
+		const button = event.target.closest('.ek00-variant-row [data-ek00-step]');
+		if (!button) return;
+		const input = button.parentElement.querySelector('input');
+		const minimum = Number(input.min) || 1;
+		const maximum = Number(input.max) || Infinity;
+		const next = (Number(input.value) || minimum) + Number(button.dataset.ek00Step);
+		input.value = Math.max(minimum, Math.min(maximum, next));
+		updateTotal(button.closest('tr'));
+	});
+
+	document.addEventListener('input', (event) => {
+		if (event.target.matches('.ek00-variant-row input[name="quantity"], .ek00-variant-row select')) {
+			updateTotal(event.target.closest('tr'));
+		}
+	});
+})();
