@@ -19,6 +19,7 @@ final class Evoklima_Packaging_Admin {
 	public static function add_menu() {
 		$page = add_submenu_page( 'woocommerce', 'Confezioni Danea', 'Confezioni Danea', 'manage_woocommerce', self::PAGE, array( __CLASS__, 'render' ) );
 		if ( $page ) {
+			add_action( 'admin_print_styles-' . $page, array( __CLASS__, 'enqueue_style' ) );
 			add_action( 'admin_print_scripts-' . $page, array( __CLASS__, 'enqueue_script' ) );
 		}
 	}
@@ -29,6 +30,10 @@ final class Evoklima_Packaging_Admin {
 			Evoklima_Packaging::OPTION,
 			array( 'type' => 'array', 'sanitize_callback' => array( __CLASS__, 'sanitize' ), 'default' => array() )
 		);
+	}
+
+	public static function enqueue_style() {
+		wp_enqueue_style( 'ek00-packaging-admin', plugins_url( 'assets/css/packaging-admin.css', BRICOSAT_PRODUCT_GROUPS_FILE ), array(), BRICOSAT_PRODUCT_GROUPS_VERSION );
 	}
 
 	public static function enqueue_script() {
