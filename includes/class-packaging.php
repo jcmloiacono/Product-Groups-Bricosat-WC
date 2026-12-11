@@ -14,7 +14,7 @@ final class Evoklima_Packaging {
 	private static $recalculate_cart = false;
 
 	public static function init() {
-		add_filter( 'woocommerce_add_cart_item_data', array( __CLASS__, 'select_cart_packaging' ), 10, 3 );
+		add_filter( 'woocommerce_add_cart_item_data', array( __CLASS__, 'select_cart_packaging' ), 10, 4 );
 		add_filter( 'woocommerce_store_api_add_to_cart_data', array( __CLASS__, 'store_api_packaging' ), 10, 2 );
 		add_filter( 'woocommerce_add_cart_item', array( __CLASS__, 'set_cart_product' ) );
 		add_filter( 'woocommerce_get_cart_item_from_session', array( __CLASS__, 'set_cart_product' ) );
@@ -56,13 +56,18 @@ final class Evoklima_Packaging {
 		return $options;
 	}
 
-	public static function select_cart_packaging( $data, $product_id, $variation_id ) {
+	public static function select_cart_packaging( $data, $product_id, $variation_id, $quantity ) {
 		$product = wc_get_product( $variation_id ?: $product_id );
 		$options = self::options_for( $product );
 		$submitted = $data[ self::FIELD ] ?? wp_unslash( $_POST[ self::FIELD ] ?? '' );
 		$code = self::code( $submitted );
 		if ( ! is_string( $submitted ) || ( '' !== $code && ! isset( $options[ $code ] ) ) ) {
 			self::reject_choice( 'ek00_invalid_packaging', __( 'Seleziona una confezione disponibile per questo prodotto.', 'bricosat-group' ) );
+		}
+		$request = wp_unslash( $_POST );
+		$configuration = Bricosat_Boxes::from_request( $product, $code, $request, $quantity );
+		if ( is_wp_error( $configuration ) ) {
+			self::reject_choice( $configuration->get_error_code(), $configuration->get_error_message() );
 		}
 		if ( $options && $product->is_sold_individually() && WC()->cart && ! empty( WC()->cart->get_cart_item_quantities()[ $product->get_stock_managed_by_id() ] ) ) {
 			self::reject_choice( 'ek00_sold_individually', __( 'Questo prodotto può essere acquistato una sola volta per ordine.', 'bricosat-group' ) );
@@ -72,7 +77,7 @@ final class Evoklima_Packaging {
 		} else {
 			$data[ self::FIELD ] = $code;
 		}
-		return $data;
+		return Bricosat_Boxes::cart_identity( array_replace( $data, $configuration ) );
 	}
 
 	private static function reject_choice( $code, $message ) {
@@ -100,20 +105,21 @@ final class Evoklima_Packaging {
 		$title = Evoklima_Variant_Titles::product_title( $product );
 		$rename = $title !== $product->get_name();
 		$option = self::cart_option( $item );
-		$surcharge = $option['surcharge'] ?? null;
+		$box = Bricosat_Boxes::box_for( $item );
+		$surcharge = $option || $box ? Bricosat_Boxes::unit_surcharge( $option, $box, $item ) : null;
 		if ( doing_filter( 'woocommerce_get_cart_item_from_session' ) && $surcharge !== ( $item['_ek00_cart_surcharge'] ?? null ) ) {
 			self::$recalculate_cart = true;
 		}
 		// Keep the full title and packaging price on the cart line's own product object.
-		if ( $rename || $option || isset( self::$cart_prices[ $product ] ) ) {
+		if ( $rename || null !== $surcharge || isset( self::$cart_prices[ $product ] ) ) {
 			$item['data'] = clone $product;
 		}
 		if ( $rename ) {
 			$item['data']->set_name( $title );
 		}
-		if ( $option ) {
+		if ( null !== $surcharge ) {
 			self::$cart_prices ??= new WeakMap();
-			self::$cart_prices[ $item['data'] ] = (float) $surcharge;
+			self::$cart_prices[ $item['data'] ] = $surcharge;
 			$item['_ek00_cart_surcharge'] = $surcharge;
 		} else {
 			unset( $item['_ek00_cart_surcharge'] );
@@ -143,13 +149,18 @@ final class Evoklima_Packaging {
 		) ) );
 		if ( '' === $code ) {
 			unset( $item[ self::FIELD ], $cart_item_data[ self::FIELD ] );
+			unset( $item[ Bricosat_Boxes::PACK_SIZE ], $cart_item_data[ Bricosat_Boxes::PACK_SIZE ] );
 		} else {
 			$item[ self::FIELD ] = $cart_item_data[ self::FIELD ] = $code;
 		}
-		$new_key = $cart->generate_cart_id( $item['product_id'], $item['variation_id'], $item['variation'], $cart_item_data );
+		$new_key = $cart->generate_cart_id( $item['product_id'], $item['variation_id'], $item['variation'], Bricosat_Boxes::cart_identity( $cart_item_data ) );
 		$destination = $new_key !== $key ? ( $items[ $new_key ] ?? null ) : null;
 		$new_quantity = $quantity + ( $destination['quantity'] ?? 0 );
 		$previous_quantity = wc_stock_amount( $item['quantity'] );
+		$configuration_check = Bricosat_Boxes::validate_item( $item, $new_quantity );
+		if ( is_wp_error( $configuration_check ) ) {
+			return $configuration_check;
+		}
 		$item = self::set_cart_product( $item );
 
 		$quantity_limits = new Automattic\WooCommerce\StoreApi\Utilities\QuantityLimits();
@@ -245,11 +256,18 @@ final class Evoklima_Packaging {
 				'value' => $label,
 			);
 		}
+		foreach ( Bricosat_Boxes::details( $item ) as $label => $value ) {
+			$data[] = array( 'key' => $label, 'value' => $value );
+		}
 		return $data;
 	}
 
 	public static function check_cart() {
 		foreach ( WC()->cart->get_cart() as $item ) {
+			$configuration_check = Bricosat_Boxes::validate_item( $item, $item['quantity'] );
+			if ( is_wp_error( $configuration_check ) && ! wc_has_notice( $configuration_check->get_error_message(), 'error' ) ) {
+				wc_add_notice( $configuration_check->get_error_message(), 'error' );
+			}
 			$code = $item[ self::FIELD ] ?? '';
 			if ( '' !== $code && ! self::cart_option( $item ) ) {
 				/* translators: %s: product name. */
@@ -266,20 +284,24 @@ final class Evoklima_Packaging {
 		if ( '' !== $label ) {
 			$item->add_meta_data( 'Confezione', $label, true );
 		}
+		foreach ( Bricosat_Boxes::details( $cart_item ) as $key => $value ) {
+			$item->add_meta_data( $key, $value, true );
+		}
 		$option = self::cart_option( $cart_item );
 		if ( ! $option ) {
 			return;
 		}
 		$item->add_meta_data( self::ORDER_CODE, $option['code'], true );
-		$item->add_meta_data( self::ORDER_UNIT_SURCHARGE, $option['surcharge'], true );
+		$item->add_meta_data( self::ORDER_UNIT_SURCHARGE, (float) $option['surcharge'] / ( $cart_item[ Bricosat_Boxes::PACK_SIZE ] ?? 1 ), true );
 	}
 
 	public static function hide_order_packaging_meta( $keys ) {
 		return array_merge( $keys, array( self::ORDER_CODE, self::ORDER_UNIT_SURCHARGE ) );
 	}
 
-	public static function total_html( $product, $quantity, $option = null ) {
-		$price = (float) $product->get_price() + (float) ( $option['surcharge'] ?? 0 );
+	public static function total_html( $product, $quantity, $option = null, array $configuration = array() ) {
+		$box = Bricosat_Boxes::box_for( array( 'data' => $product ) + $configuration );
+		$price = (float) $product->get_price() + Bricosat_Boxes::unit_surcharge( $option, $box, $configuration );
 		return wc_price( wc_get_price_to_display( $product, array( 'qty' => $quantity, 'price' => $price ) ) );
 	}
 
@@ -300,6 +322,10 @@ final class Evoklima_Packaging {
 		if ( ( $maximum > 0 && $quantity > $maximum ) || ( $product->is_sold_individually() && 1 !== (int) $quantity ) || ! is_finite( (float) $quantity ) ) {
 			wp_send_json_error( null, 400 );
 		}
-		wp_send_json_success( array( 'total' => wp_kses_post( self::total_html( $product, $quantity, $options[ $code ] ?? null ) ) ) );
+		$configuration = Bricosat_Boxes::from_request( $product, $code, wp_unslash( $_POST ), $quantity );
+		if ( is_wp_error( $configuration ) ) {
+			wp_send_json_error( array( 'message' => $configuration->get_error_message() ), 400 );
+		}
+		wp_send_json_success( array( 'total' => wp_kses_post( self::total_html( $product, $quantity, $options[ $code ] ?? null, $configuration ) ) ) );
 	}
 }

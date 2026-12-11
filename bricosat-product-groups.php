@@ -34,6 +34,7 @@ add_action( 'plugins_loaded', static function () {
 	Evoklima_00_Product_Groups::init();
 	Evoklima_Variant_Titles::init();
 	Evoklima_Packaging::init();
+	Bricosat_Boxes::init();
 	Bricosat_Danea_Export::init();
 	Evoklima_Group_Cart::init();
 	Evoklima_Storefront::init();
