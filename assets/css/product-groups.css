@@ -591,6 +591,36 @@ form.cart:has(.ek00-standalone-packing.ek00-variant-boxed) .quantity :is(.minus,
 	color: #fff;
 }
 
+.ek00-scroll .ek00-add[aria-busy="true"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	cursor: progress;
+	opacity: 1;
+}
+
+.ek00-add[aria-busy="true"]::before {
+	content: "";
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: 50%;
+	animation: ek00-add-spin .7s linear infinite;
+}
+
+@keyframes ek00-add-spin {
+	to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ek00-add[aria-busy="true"]::before {
+		animation: none;
+	}
+}
+
 .ek00-purchase-form {
 	margin: 0;
 }

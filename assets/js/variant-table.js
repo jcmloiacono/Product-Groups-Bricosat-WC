@@ -6,6 +6,7 @@
 	let cartNonces;
 	let cartEdit;
 	let waitingForCart = false;
+	let pendingPurchase;
 
 	function renderCartSummary(summary, { items = [], total = '' }, failed = false) {
 		const state = JSON.stringify([items, total, failed]);
@@ -189,29 +190,61 @@
 		}
 	}
 
-	async function afterCartEdit(event, resume) {
+	async function afterCartEdit(event, finish) {
 		if (!cartEdit) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 		if (waitingForCart) return;
 		waitingForCart = true;
-		const saved = await cartEdit;
-		waitingForCart = false;
-		if (saved) resume();
+		let saved = false;
+		try {
+			saved = await cartEdit;
+		} finally {
+			waitingForCart = false;
+			finish(saved);
+		}
+	}
+
+	function setPurchasePending(form, busy) {
+		pendingPurchase = busy ? form : null;
+		const button = form.querySelector('.ek00-add');
+		const status = form.querySelector('.ek00-add-status');
+		if (status) status.textContent = busy ? status.dataset.pendingText : '';
+		button.disabled = busy;
+		if (busy) {
+			button.setAttribute('aria-busy', 'true');
+		} else {
+			button.removeAttribute('aria-busy');
+			syncPacking(form.closest('.ek00-variant-row'), form);
+		}
 	}
 
 	document.addEventListener('submit', (event) => {
 		const purchase = event.target;
 		if (!purchase.matches('.ek00-purchase-form')) return;
-		const submitter = event.submitter;
-		afterCartEdit(event, () => {
-			if (purchase.isConnected) purchase.requestSubmit(submitter ?? undefined);
+		if (pendingPurchase || waitingForCart) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		setPurchasePending(purchase, true);
+		if (cartEdit) {
+			afterCartEdit(event, (saved) => {
+				setPurchasePending(purchase, false);
+				if (saved && purchase.isConnected) purchase.requestSubmit(event.submitter ?? undefined);
+			});
+			return;
+		}
+		setTimeout(() => {
+			if (event.defaultPrevented && pendingPurchase === purchase) setPurchasePending(purchase, false);
 		});
 	}, true);
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest('.ek00-cart-summary-heading a[href], a.ek00-add[href]');
 		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		afterCartEdit(event, () => window.location.assign(link.href));
+		afterCartEdit(event, (saved) => {
+			if (saved) window.location.assign(link.href);
+		});
 	}, true);
 	document.addEventListener('submit', (event) => {
 		if (!event.target.matches('.ek00-cart-summary-controls')) return;
@@ -237,7 +270,9 @@
 
 	scheduleCartSummary();
 	window.addEventListener('pageshow', (event) => {
-		if (event.persisted) scheduleCartSummary();
+		if (!event.persisted) return;
+		if (pendingPurchase) setPurchasePending(pendingPurchase, false);
+		scheduleCartSummary();
 	});
 	window.addEventListener('focus', scheduleCartSummary);
 	document.addEventListener('visibilitychange', () => {
@@ -308,7 +343,7 @@
 		const boxedQuantity = row.querySelector('.ek00-boxed-total output');
 		if (hasBox && boxedQuantity) boxedQuantity.value = error ? '–' : quantity.value;
 		const submit = form.querySelector('.ek00-add, .single_add_to_cart_button');
-		if (submit) submit.disabled = Boolean(error);
+		if (submit) submit.disabled = Boolean(error) || form === pendingPurchase;
 		return !error;
 	}
 

@@ -66,6 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<input type="hidden" name="quantity" value="<?php echo esc_attr( $minimum ); ?>">
 					<?php endif; ?>
 					<button type="submit" class="ek00-add"><?php esc_html_e( 'Aggiungi', 'bricosat-group' ); ?></button>
+					<span class="screen-reader-text ek00-add-status" role="status" data-pending-text="<?php esc_attr_e( 'Aggiunta al carrello in corso…', 'bricosat-group' ); ?>"></span>
 				</form>
 			<?php elseif ( $purchasable ) : ?>
 				<a class="ek00-add" href="<?php echo esc_url( $product->add_to_cart_url() ); ?>"><?php echo esc_html( $product->add_to_cart_text() ); ?></a>
