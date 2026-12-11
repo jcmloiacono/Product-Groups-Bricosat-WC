@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<th scope="col">Codice</th>
 						<th scope="col">Descrizione</th>
 						<th scope="col">Supplemento unitario (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th>
-						<th scope="col"><?php esc_html_e( 'Azioni', 'bricosat-group' ); ?></th>
+						<th scope="col" class="ek00-packaging-actions"><?php esc_html_e( 'Azioni', 'bricosat-group' ); ?></th>
 					</tr>
 				</thead>
 				<tbody data-next="<?php echo esc_attr( count( $rows ) ); ?>">

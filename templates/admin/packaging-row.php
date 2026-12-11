@@ -12,14 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<td data-packaging-label="code"><?php echo esc_html( $row['code'] ?? '' ); ?></td>
 	<td data-packaging-label="description"><?php echo esc_html( $row['description'] ?? '' ); ?></td>
 	<td data-packaging-label="surcharge"><?php echo esc_html( $surcharge ); ?></td>
-	<td>
+	<td class="ek00-packaging-actions">
 		<?php foreach ( array( 'code' => $row['code'] ?? '', 'description' => $row['description'] ?? '', 'surcharge' => $surcharge, 'image_id' => $image_id ?: '' ) as $field => $value ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $name . '[' . $field . ']' ); ?>" value="<?php echo esc_attr( $value ); ?>" data-packaging-value="<?php echo esc_attr( $field ); ?>">
 		<?php endforeach; ?>
-		<details class="ek00-packaging-actions">
-			<summary><?php esc_html_e( 'Azioni', 'bricosat-group' ); ?></summary>
-			<button type="button" class="button-link" data-edit-packaging><?php esc_html_e( 'Modifica', 'bricosat-group' ); ?></button>
-			<button type="button" class="button-link button-link-delete" data-remove-packaging><?php esc_html_e( 'Rimuovi', 'bricosat-group' ); ?></button>
-		</details>
+		<button type="button" class="ek00-packaging-actions-trigger" popovertarget="ek00-packaging-actions-<?php echo esc_attr( $index ); ?>" aria-label="<?php esc_attr_e( 'Azioni', 'bricosat-group' ); ?>">
+			<span class="dashicons dashicons-ellipsis" aria-hidden="true"></span>
+		</button>
+		<div id="ek00-packaging-actions-<?php echo esc_attr( $index ); ?>" class="ek00-packaging-actions-menu" popover="auto">
+			<button type="button" data-edit-packaging>
+				<span class="dashicons dashicons-edit" aria-hidden="true"></span>
+				<?php esc_html_e( 'Modifica', 'bricosat-group' ); ?>
+			</button>
+			<button type="button" data-remove-packaging>
+				<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+				<?php esc_html_e( 'Rimuovi', 'bricosat-group' ); ?>
+			</button>
+		</div>
 	</td>
 </tr>

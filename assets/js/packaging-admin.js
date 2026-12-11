@@ -41,6 +41,38 @@ document.addEventListener('DOMContentLoaded', () => {
 		returnFocus.focus();
 	}
 
+	function positionActionsMenu() {
+		const menu = rows.querySelector('.ek00-packaging-actions-menu:popover-open');
+		if (!menu) return;
+
+		const trigger = menu.previousElementSibling.getBoundingClientRect();
+		const tableViewport = rows.closest('.ek00-packaging-table-scroll').getBoundingClientRect();
+		const { clientWidth, clientHeight } = document.documentElement;
+		if (trigger.right <= tableViewport.left || trigger.left >= tableViewport.right ||
+			trigger.bottom <= 0 || trigger.top >= clientHeight) {
+			menu.hidePopover();
+			return;
+		}
+
+		const edge = 8;
+		const gap = 6;
+		const left = Math.max(edge, Math.min(trigger.right - menu.offsetWidth, clientWidth - menu.offsetWidth - edge));
+		const below = trigger.bottom + gap;
+		const top = below + menu.offsetHeight <= clientHeight - edge
+			? below
+			: Math.max(edge, trigger.top - menu.offsetHeight - gap);
+		menu.style.setProperty('--ek00-menu-top', `${top}px`);
+		menu.style.setProperty('--ek00-menu-left', `${left}px`);
+	}
+
+	if ('showPopover' in HTMLElement.prototype) {
+		rows.addEventListener('toggle', (event) => {
+			if (event.newState === 'open') positionActionsMenu();
+		}, true);
+		window.addEventListener('scroll', positionActionsMenu, { capture: true, passive: true });
+		window.addEventListener('resize', positionActionsMenu);
+	}
+
 	add.addEventListener('click', () => openEditor(null, add));
 	editor.querySelector('[data-cancel-packaging]').addEventListener('click', closeEditor);
 	code.addEventListener('input', () => code.setCustomValidity(''));
@@ -56,9 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			return;
 		}
 
-		const menu = action.closest('details');
-		menu.open = false;
-		openEditor(row, menu.querySelector('summary'));
+		action.closest('.ek00-packaging-actions-menu').hidePopover?.();
+		openEditor(row, row.querySelector('.ek00-packaging-actions-trigger'));
 	});
 
 	editor.addEventListener('submit', (event) => {
@@ -80,6 +111,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			for (const input of row.querySelectorAll('[data-packaging-value]')) {
 				input.name = input.name.replace('__index__', index);
 			}
+			const menu = row.querySelector('.ek00-packaging-actions-menu');
+			menu.id = menu.id.replace('__index__', index);
+			row.querySelector('.ek00-packaging-actions-trigger').setAttribute('popovertarget', menu.id);
 			rows.dataset.next = index + 1;
 			rows.append(row);
 		}
