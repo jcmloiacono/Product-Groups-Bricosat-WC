@@ -232,7 +232,6 @@
 
 	scheduleCartSummary();
 	window.addEventListener('pageshow', (event) => {
-		document.querySelectorAll('.ek00-variant-row .ek00-confezione select').forEach(updatePackagingPreview);
 		if (event.persisted) scheduleCartSummary();
 	});
 	window.addEventListener('focus', scheduleCartSummary);
@@ -244,31 +243,6 @@
 	if (window.jQuery) {
 		window.jQuery(document.body).on('added_to_cart removed_from_cart updated_wc_div', scheduleCartSummary);
 		window.jQuery(document).on('wdShopPageInit wdBackHistory wdLoadMoreLoadProducts', scheduleCartSummary);
-	}
-
-	function updatePackagingPreview(select) {
-		const preview = select.parentElement.querySelector('.ek00-confezione-preview');
-		if (!preview) return;
-
-		const option = select.selectedOptions[0];
-		const description = preview.querySelector('.ek00-confezione-description');
-		description.textContent = option?.dataset.description ?? '';
-
-		const previousImage = preview.querySelector('img');
-		const source = option?.dataset.image;
-		preview.hidden = !source && !description.textContent;
-		if (previousImage?.getAttribute('src') === source) return;
-		previousImage?.remove();
-		if (!source) return;
-
-		const image = document.createElement('img');
-		image.alt = option.dataset.imageAlt ?? '';
-		image.width = 64;
-		image.height = 64;
-		image.decoding = 'async';
-		image.addEventListener('error', () => image.remove(), { once: true });
-		image.src = source;
-		description.before(image);
 	}
 
 	function updateTotal(row) {
@@ -326,9 +300,6 @@
 
 	document.addEventListener('input', (event) => {
 		const field = event.target;
-		if (field.matches('.ek00-variant-row .ek00-confezione select')) {
-			updatePackagingPreview(field);
-		}
 		if (field.matches('.ek00-variant-row input[name="quantity"], .ek00-variant-row select')) {
 			updateTotal(field.closest('tr'));
 		}

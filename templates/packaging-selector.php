@@ -13,6 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$image_url = $form_id && $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : false;
 		$label = $form_id ? $option['code'] : Evoklima_Packaging::selector_label( $option );
 		?>
-		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $option['description'] ); ?>"<?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>" data-image-alt="<?php echo esc_attr( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
+		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $option['description'] ); ?>"<?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
 	<?php endforeach; ?>
 </select>

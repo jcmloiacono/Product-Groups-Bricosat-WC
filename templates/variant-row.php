@@ -24,9 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php $selector_id = $form_id . '-confezione'; ?>
 			<div class="ek00-confezione-layout">
 				<?php self::render_selector( $options, $selector_id, $form_id ); ?>
-				<div class="ek00-confezione-preview" hidden>
-					<small class="ek00-confezione-description" id="<?php echo esc_attr( $selector_id . '-description' ); ?>"></small>
-				</div>
+				<small class="ek00-confezione-description" id="<?php echo esc_attr( $selector_id . '-description' ); ?>"></small>
 			</div>
 		<?php else : ?>
 			<span aria-label="Nessuna confezione">–</span>
