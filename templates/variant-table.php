@@ -45,6 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<col class="ek00-col-packaging">
 			<col class="ek00-col-pack-size">
 			<col class="ek00-col-box">
+			<col class="ek00-col-packs-per-box">
 			<col class="ek00-col-box-quantity">
 			<col>
 		</colgroup>
@@ -54,6 +55,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<th scope="col" title="<?php esc_attr_e( 'Confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf.', 'bricosat-group' ); ?></th>
 			<th scope="col" title="<?php esc_attr_e( 'Pezzi per confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'P.P Conf.', 'bricosat-group' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Box', 'bricosat-group' ); ?></th>
+			<th scope="col" title="<?php esc_attr_e( 'Confezioni per box', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf. per box', 'bricosat-group' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Qta. Box', 'bricosat-group' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Prezzo Totale', 'bricosat-group' ); ?></th>
 		</tr></thead>

@@ -31,6 +31,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php endif; ?>
 	</td>
 	<td>
+		<?php if ( $box_options ) { require __DIR__ . '/packs-per-box.php'; } ?>
+		<span class="ek00-packing-placeholder">–</span>
+	</td>
+	<td>
 		<?php if ( $box_options ) { require __DIR__ . '/box-quantity.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>

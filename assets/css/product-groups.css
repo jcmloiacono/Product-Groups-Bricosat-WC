@@ -221,7 +221,7 @@
 
 .ek00-scroll table {
 	width: 100%;
-	min-width: 760px;
+	min-width: 850px;
 	margin: 0;
 	border-collapse: collapse;
 	font-size: 12px;
@@ -233,23 +233,27 @@
 }
 
 .ek00-col-reference {
-	width: 72px;
+	width: 68px;
 }
 
 .ek00-col-packaging {
-	width: 18%;
+	width: 17%;
 }
 
 .ek00-col-pack-size {
-	width: 98px;
+	width: 86px;
 }
 
 .ek00-col-box {
-	width: 22%;
+	width: 19%;
+}
+
+.ek00-col-packs-per-box {
+	width: 100px;
 }
 
 .ek00-col-box-quantity {
-	width: 82px;
+	width: 88px;
 }
 
 .ek00-scroll th,
@@ -422,13 +426,10 @@
 .ek00-packs-per-box[hidden],
 .ek00-box-quantity[hidden],
 .ek00-pack-size:not([hidden]) + .ek00-packing-placeholder,
+.ek00-packs-per-box:not([hidden]) + .ek00-packing-placeholder,
 .ek00-box-quantity:not([hidden]) + .ek00-packing-placeholder,
 .ek00-packing-status:empty {
 	display: none;
-}
-
-.ek00-variant-box .ek00-packs-per-box:not([hidden]) {
-	margin-top: 6px;
 }
 
 .ek00-packing-input {

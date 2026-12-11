@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php require __DIR__ . '/pack-size.php'; ?>
 		<?php endif; ?>
 		<?php require __DIR__ . '/box-controls.php'; ?>
+		<?php require __DIR__ . '/packs-per-box.php'; ?>
 		<?php require __DIR__ . '/box-quantity.php'; ?>
 		<small class="ek00-packing-status" aria-live="polite"></small>
 	</div>

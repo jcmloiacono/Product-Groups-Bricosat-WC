@@ -274,6 +274,7 @@
 			packs.disabled = boxCount.disabled = !hasBox;
 			const label = packField.querySelector('[data-pack-label]');
 			label.textContent = hasPackaging ? label.dataset.packLabel : label.dataset.pieceLabel;
+			label.classList.toggle('screen-reader-text', hasPackaging && row.matches('.ek00-variant-row'));
 		}
 		row.classList.toggle('ek00-variant-boxed', hasBox);
 		for (const step of row.querySelectorAll('[data-ek00-step]')) step.disabled = hasBox;
