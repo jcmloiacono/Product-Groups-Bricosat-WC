@@ -98,7 +98,7 @@ final class Evoklima_Storefront {
 		require dirname( __DIR__ ) . '/templates/search-group-details.php';
 	}
 
-	private static function render_variant_table( $rows, $group_id ) {
+	private static function render_variant_table( $rows, $group_id, $group_title ) {
 		if ( ! $rows ) {
 			echo '<p class="ek00-empty">Nessuna variante trovata.</p>';
 			return;
@@ -106,9 +106,9 @@ final class Evoklima_Storefront {
 		require dirname( __DIR__ ) . '/templates/variant-table.php';
 	}
 
-	private static function render_variant_row( $product ) {
+	private static function render_variant_row( $product, $group_title ) {
 		$form_id = wp_unique_id( 'ek00-cart-' );
-		$description = Evoklima_Variant_Titles::product_title( $product );
+		$reference = self::variant_reference( Evoklima_Variant_Titles::product_title( $product ), $group_title );
 		$purchasable = $product->is_purchasable() && $product->is_in_stock();
 		$can_add = $purchasable && $product->is_type( 'simple' );
 		$minimum = $product->get_min_purchase_quantity();
@@ -117,6 +117,18 @@ final class Evoklima_Storefront {
 		$on_backorder = $can_add && ( 'outofstock' === $product->get_stock_status() || $product->is_on_backorder( $minimum ) );
 		$total = $can_add ? Evoklima_Packaging::total_html( $product, $minimum ) : '–';
 		require dirname( __DIR__ ) . '/templates/variant-row.php';
+	}
+
+	private static function variant_reference( $title, $group_title ) {
+		$title = trim( html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$group_title = trim( html_entity_decode( $group_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( '' === $group_title ) {
+			return $title;
+		}
+
+		$prefix = preg_quote( $group_title, '~' );
+		$reference = preg_replace( '~^' . $prefix . '(?=$|[^\p{L}\p{N}])\s*(?:[.,:;–—-](?:\s+|$))*~iu', '', $title, 1 );
+		return '' === $reference ? '–' : ( $reference ?? $title );
 	}
 
 	public static function enqueue_assets() {

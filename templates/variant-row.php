@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <tr class="ek00-variant-row">
 	<th scope="row" class="ek00-sku"><?php echo esc_html( $product->get_sku() ); ?></th>
-	<td class="ek00-description"><?php echo esc_html( $description ); ?></td>
+	<td class="ek00-description"><?php echo esc_html( $reference ); ?></td>
 	<td>
 		<?php if ( $can_add && ! $product->is_sold_individually() ) : ?>
 			<span class="ek00-stepper">

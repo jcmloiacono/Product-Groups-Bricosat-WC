@@ -41,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<table class="ek00-variants-table">
 		<thead><tr>
 			<th scope="col">Cod.</th>
-			<th scope="col" class="ek00-description">Descrizione</th>
+			<th scope="col" class="ek00-description"><?php esc_html_e( 'REF.', 'bricosat-group' ); ?></th>
 			<th scope="col">Qtà da inserire</th>
 			<th scope="col">Confezione</th>
 			<th scope="col">Prezzo totale</th>
@@ -50,7 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<tbody>
 			<?php foreach ( $rows as $row ) : ?>
 				<?php $child = wc_get_product( $row->ID ); ?>
-				<?php if ( $child ) { self::render_variant_row( $child ); } ?>
+				<?php if ( $child ) { self::render_variant_row( $child, $group_title ); } ?>
 			<?php endforeach; ?>
 		</tbody>
 	</table>
