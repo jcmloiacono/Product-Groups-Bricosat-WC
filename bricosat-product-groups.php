@@ -21,6 +21,7 @@ define( 'BRICOSAT_PRODUCT_GROUPS_VERSION', '1.4.5' );
 require_once __DIR__ . '/includes/class-product-groups.php';
 require_once __DIR__ . '/includes/class-variant-titles.php';
 require_once __DIR__ . '/includes/class-packaging.php';
+require_once __DIR__ . '/includes/class-boxes.php';
 require_once __DIR__ . '/includes/class-danea-export.php';
 require_once __DIR__ . '/includes/class-group-cart.php';
 require_once __DIR__ . '/includes/class-storefront.php';

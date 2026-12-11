@@ -35,14 +35,18 @@ final class Evoklima_Packaging {
 	}
 
 	public static function options_for( $product ) {
+		return self::catalog_options_for( $product, self::OPTION, 'meta_easyfatt_libero_1' );
+	}
+
+	public static function catalog_options_for( $product, $option_name, $meta_key ) {
 		if ( ! $product instanceof WC_Product || ! $product->is_type( 'simple' ) ) {
 			return array();
 		}
-		$catalog = (array) get_option( self::OPTION, array() );
+		$catalog = (array) get_option( $option_name, array() );
 		if ( ! $catalog ) {
 			return array();
 		}
-		$codes = preg_split( '/[\s,;|]+/', self::code( get_post_meta( $product->get_id(), 'meta_easyfatt_libero_1', true ) ), -1, PREG_SPLIT_NO_EMPTY );
+		$codes = preg_split( '/[\s,;|]+/', self::code( get_post_meta( $product->get_id(), $meta_key, true ) ), -1, PREG_SPLIT_NO_EMPTY );
 		$options = array();
 		foreach ( $codes as $code ) {
 			if ( isset( $catalog[ $code ] ) ) {

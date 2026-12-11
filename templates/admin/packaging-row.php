@@ -12,9 +12,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<td data-packaging-label="code"><?php echo esc_html( $row['code'] ?? '' ); ?></td>
 	<td data-packaging-label="size"><?php echo esc_html( $row['size'] ?? '' ); ?></td>
 	<td data-packaging-label="description"><?php echo esc_html( $row['description'] ?? '' ); ?></td>
-	<td data-packaging-label="surcharge"><?php echo esc_html( $surcharge ); ?></td>
+	<?php if ( $is_box ) : ?>
+		<td data-packaging-label="capacity"><?php echo esc_html( $row['capacity'] ?? '' ); ?></td>
+	<?php endif; ?>
+	<td data-packaging-label="<?php echo esc_attr( $price_key ); ?>"><?php echo esc_html( $price ); ?></td>
 	<td class="ek00-packaging-actions">
-		<?php foreach ( array( 'code' => $row['code'] ?? '', 'size' => $row['size'] ?? '', 'description' => $row['description'] ?? '', 'surcharge' => $surcharge, 'image_id' => $image_id ?: '' ) as $field => $value ) : ?>
+		<?php
+		$fields = array( 'code' => $row['code'] ?? '', 'size' => $row['size'] ?? '', 'description' => $row['description'] ?? '', $price_key => $price, 'image_id' => $image_id ?: '' );
+		if ( $is_box ) {
+			$fields['capacity'] = $row['capacity'] ?? '';
+		}
+		?>
+		<?php foreach ( $fields as $field => $value ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $name . '[' . $field . ']' ); ?>" value="<?php echo esc_attr( $value ); ?>" data-packaging-value="<?php echo esc_attr( $field ); ?>">
 		<?php endforeach; ?>
 		<button type="button" class="ek00-packaging-actions-trigger" popovertarget="ek00-packaging-actions-<?php echo esc_attr( $index ); ?>" aria-label="<?php esc_attr_e( 'Azioni', 'bricosat-group' ); ?>">
