@@ -275,6 +275,14 @@
 	border-bottom: 1px solid #e7ebef;
 }
 
+.ek00-scroll .ek00-variant-row > :is(.ek00-confezione, .ek00-variant-box, .ek00-packing-field) {
+	vertical-align: top;
+}
+
+.ek00-variant-row .ek00-packing-placeholder {
+	line-height: 42px;
+}
+
 .ek00-scroll tbody tr:hover > * {
 	background: #f7f9fc;
 }
@@ -430,6 +438,10 @@
 .ek00-box-quantity:not([hidden]) + .ek00-packing-placeholder,
 .ek00-packing-status:empty {
 	display: none;
+}
+
+.ek00-variant-row .ek00-packs-per-box .ek00-packing-input {
+	grid-row: 1;
 }
 
 .ek00-packing-input {

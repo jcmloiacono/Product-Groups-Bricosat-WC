@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<small class="ek00-confezione-description" id="<?php echo esc_attr( $selector_id . '-description' ); ?>"></small>
 			</div>
 		<?php else : ?>
-			<span aria-label="Nessuna confezione">–</span>
+			<span class="ek00-packing-placeholder" aria-label="Nessuna confezione">–</span>
 		<?php endif; ?>
 	</td>
-	<td>
+	<td class="ek00-packing-field">
 		<?php if ( $options ) { require __DIR__ . '/pack-size.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
@@ -27,14 +27,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php if ( $box_options ) : ?>
 			<?php require __DIR__ . '/box-controls.php'; ?>
 		<?php else : ?>
-			<span aria-label="<?php esc_attr_e( 'Nessun box', 'bricosat-group' ); ?>">–</span>
+			<span class="ek00-packing-placeholder" aria-label="<?php esc_attr_e( 'Nessun box', 'bricosat-group' ); ?>">–</span>
 		<?php endif; ?>
 	</td>
-	<td>
+	<td class="ek00-packing-field">
 		<?php if ( $box_options ) { require __DIR__ . '/packs-per-box.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
-	<td>
+	<td class="ek00-packing-field">
 		<?php if ( $box_options ) { require __DIR__ . '/box-quantity.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
