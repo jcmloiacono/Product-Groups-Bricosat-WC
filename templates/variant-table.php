@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<template>
 		<li>
 			<div class="ek00-cart-summary-item">
-				<strong></strong><span class="ek00-cart-item-name"></span><span class="ek00-cart-item-packaging"></span>
+				<strong></strong><span class="ek00-cart-item-name"></span><span class="ek00-cart-item-packaging"></span><span class="ek00-cart-item-packing" hidden></span>
 			</div>
 			<form class="ek00-cart-summary-controls" novalidate>
 				<fieldset>

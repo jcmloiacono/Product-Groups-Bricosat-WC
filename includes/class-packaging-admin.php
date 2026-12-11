@@ -116,7 +116,7 @@ final class Evoklima_Packaging_Admin {
 	public static function render() {
 		$is_box = 'box' === ( $_GET['tab'] ?? '' );
 		$option = $is_box ? Bricosat_Boxes::OPTION : Evoklima_Packaging::OPTION;
-		$price_label = $is_box ? __( 'Prezzo per box', 'bricosat-group' ) : __( 'Supplemento unitario', 'bricosat-group' );
+		$price_label = $is_box ? __( 'Prezzo per box', 'bricosat-group' ) : __( 'Supplemento per confezione', 'bricosat-group' );
 		$rows = array_values( (array) get_option( $option, array() ) );
 		require dirname( __DIR__ ) . '/templates/admin/packaging-settings.php';
 	}

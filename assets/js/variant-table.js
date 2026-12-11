@@ -24,12 +24,17 @@
 			const update = form.querySelector('.ek00-cart-update');
 			const name = line.querySelector('.ek00-cart-item-name');
 			const packagingLabel = line.querySelector('.ek00-cart-item-packaging');
+			const packingDetails = line.querySelector('.ek00-cart-item-packing');
 			const canChangePackaging = item.packagingOptions.length > 0;
 			line.querySelector('strong').textContent = item.sku;
 			name.textContent = item.name;
 			name.hidden = !item.name || item.name === item.sku;
 			packagingLabel.textContent = item.packaging;
 			packagingLabel.hidden = canChangePackaging;
+			if (packingDetails) {
+				packingDetails.textContent = item.packingDetails ?? '';
+				packingDetails.hidden = !item.packingDetails;
+			}
 			line.querySelector('.ek00-cart-amount').innerHTML = item.subtotal;
 			form.dataset.cartKey = item.key;
 			form.dataset.quantity = item.quantity;
@@ -245,10 +250,69 @@
 		window.jQuery(document).on('wdShopPageInit wdBackHistory wdLoadMoreLoadProducts', scheduleCartSummary);
 	}
 
-	function updateTotal(row) {
-		const form = row.querySelector('.ek00-purchase-form');
+	function syncPacking(row, form, changedField) {
+		const controls = row.querySelector('.ek00-order-configuration');
+		if (!controls) return true;
+
+		const { quantity, ek00_box_code: box, ek00_pack_size: units, ek00_packs_per_box: packs, ek00_box_count: boxCount } = form.elements;
+		const hasPackaging = Boolean(form.elements.ek00_packaging_code?.value);
+		const hasBox = Boolean(box?.value);
+		const minimum = Number(row.dataset.minQuantity);
+		const maximum = Number(row.dataset.maxQuantity);
+		const packSize = hasPackaging ? units.valueAsNumber : 1;
+		const status = controls.querySelector('.ek00-packing-status');
+		let error = '';
+		let capacityInfo = '';
+
+		if (units) {
+			units.disabled = !hasPackaging;
+			units.closest('label').hidden = !hasPackaging;
+		}
+		if (box) {
+			const counts = controls.querySelector('.ek00-box-counts');
+			counts.hidden = !hasBox;
+			packs.disabled = boxCount.disabled = !hasBox;
+			const label = counts.querySelector('[data-pack-label]');
+			label.textContent = hasPackaging ? label.dataset.packLabel : label.dataset.pieceLabel;
+		}
+		row.classList.toggle('ek00-variant-boxed', hasBox);
+		for (const step of row.querySelectorAll('[data-ek00-step]')) step.disabled = hasBox;
+
+		if (hasBox && !quantity.readOnly) controls.dataset.looseQuantity = quantity.value;
+		if (!hasBox && quantity.readOnly) quantity.value = controls.dataset.looseQuantity ?? minimum;
+		quantity.readOnly = hasBox;
+		if (hasBox) {
+			const capacity = Number(box.selectedOptions[0].dataset.capacity);
+			const maxPacks = packSize > 0 ? Math.floor(capacity / packSize) : 0;
+			packs.max = maxPacks;
+			const boxUnits = packs.valueAsNumber * packSize;
+			const totalUnits = boxUnits * boxCount.valueAsNumber;
+			quantity.value = Number.isSafeInteger(totalUnits) ? totalUnits : '';
+
+			if (maxPacks < 1) error = ek00VariantTable.boxTooSmall;
+			else if (packs.valueAsNumber > maxPacks) error = ek00VariantTable.boxTooFull;
+			else if (!packs.checkValidity() || !boxCount.checkValidity() || !Number.isSafeInteger(totalUnits) || totalUnits < minimum || (maximum > 0 && totalUnits > maximum)) error = ek00VariantTable.packingQuantity;
+			else capacityInfo = ek00VariantTable.boxCapacity.replace('%1$s', boxUnits).replace('%2$s', capacity);
+		} else if (Number.isSafeInteger(packSize) && packSize > 0) {
+			const minPacked = Math.ceil(minimum / packSize) * packSize;
+			quantity.min = minPacked;
+			quantity.step = packSize;
+			if (units && changedField === units && Number(quantity.value) < minPacked && (maximum <= 0 || minPacked <= maximum)) quantity.value = minPacked;
+			if (!quantity.checkValidity() || Number(quantity.value) % packSize !== 0 || (maximum > 0 && Number(quantity.value) > maximum)) error = ek00VariantTable.packingQuantity;
+		} else {
+			error = ek00VariantTable.packingQuantity;
+		}
+		status.textContent = error || capacityInfo;
+		status.classList.toggle('is-error', Boolean(error));
+		const submit = form.querySelector('.ek00-add, .single_add_to_cart_button');
+		if (submit) submit.disabled = Boolean(error);
+		return !error;
+	}
+
+	function updateTotal(row, changedField) {
+		const form = row.closest('form.cart') ?? row.querySelector('.ek00-purchase-form');
 		const output = row.querySelector('.ek00-price');
-		if (!form || !output) return;
+		if (!form?.elements.quantity || !output) return;
 
 		const previous = pending.get(row);
 		if (previous) {
@@ -257,7 +321,7 @@
 		}
 		const choice = form.elements.ek00_packaging_code;
 		const quantity = form.elements.quantity;
-		if (!quantity.checkValidity()) {
+		if (!syncPacking(row, form, changedField) || !quantity.checkValidity()) {
 			output.textContent = '–';
 			output.removeAttribute('aria-busy');
 			return;
@@ -265,10 +329,14 @@
 
 		const request = new AbortController();
 		const data = new URLSearchParams({
-			product_id: form.elements['add-to-cart'].value,
+			product_id: row.dataset.productId ?? form.elements['add-to-cart'].value,
 			quantity: quantity.value,
 			ek00_packaging_code: choice?.value ?? '',
 		});
+		for (const name of ['ek00_box_code', 'ek00_pack_size', 'ek00_packs_per_box', 'ek00_box_count']) {
+			const field = form.elements.namedItem(name);
+			if (field && !field.disabled) data.set(name, field.value);
+		}
 		output.setAttribute('aria-busy', 'true');
 		output.textContent = '…';
 		const timer = setTimeout(async () => {
@@ -291,17 +359,29 @@
 		const button = event.target.closest('.ek00-variant-row [data-ek00-step]');
 		if (!button) return;
 		const input = button.parentElement.querySelector('input');
-		const minimum = Number(input.min) || 1;
-		const maximum = Number(input.max) || Infinity;
-		const next = (Number(input.value) || minimum) + Number(button.dataset.ek00Step);
-		input.value = Math.max(minimum, Math.min(maximum, next));
+		if ('1' === button.dataset.ek00Step) input.stepUp();
+		else input.stepDown();
 		updateTotal(button.closest('tr'));
 	});
 
 	document.addEventListener('input', (event) => {
 		const field = event.target;
-		if (field.matches('.ek00-variant-row input[name="quantity"], .ek00-variant-row select')) {
-			updateTotal(field.closest('tr'));
+		if (!field.matches('input[name="quantity"], .ek00-order-configuration input, .ek00-order-configuration select')) return;
+		const row = field.closest('.ek00-variant-row, .ek00-standalone-packing')
+			?? field.closest('form.cart')?.querySelector('.ek00-standalone-packing');
+		if (row) updateTotal(row, field);
+	});
+
+	window.addEventListener('pageshow', () => {
+		for (const row of document.querySelectorAll('.ek00-variant-row, .ek00-standalone-packing')) {
+			const form = row.closest('form.cart') ?? row.querySelector('.ek00-purchase-form');
+			if (form?.elements.ek00_box_code?.value || form?.elements.ek00_packaging_code?.value) updateTotal(row);
 		}
 	});
+	if (window.jQuery) {
+		window.jQuery(document).on('change', 'form.cart input.qty', (event) => {
+			const panel = event.target.closest('form.cart')?.querySelector('.ek00-standalone-packing');
+			if (panel) updateTotal(panel, event.target);
+		});
+	}
 })();

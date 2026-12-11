@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<p>Usa gli stessi codici di <strong>Libero 2</strong> in Danea. Per un articolo con più box, separa i codici con un punto e virgola, ad esempio <code>BOX25;BOX100</code>.</p>
 	<?php else : ?>
 		<p>Usa gli stessi codici di <strong>Libero 1</strong> in Danea. Per un articolo con più confezioni, separa i codici con un punto e virgola, ad esempio <code>BC1;BC2;B1</code>.</p>
-		<p>Il supplemento viene aggiunto a ogni unità, con la stessa impostazione fiscale del prezzo del prodotto.</p>
+		<p>Il supplemento viene aggiunto a ogni confezione, con la stessa impostazione fiscale del prezzo del prodotto.</p>
 	<?php endif; ?>
 	<?php settings_errors(); ?>
 	<form id="ek00-packaging-catalog" method="post" action="options.php">

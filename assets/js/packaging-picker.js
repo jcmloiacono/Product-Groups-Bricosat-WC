@@ -44,9 +44,9 @@
 	function positionMenu(menu) {
 		const trigger = menu.previousElementSibling;
 		const rect = trigger.getBoundingClientRect();
-		const region = trigger.closest('.ek00-scroll').getBoundingClientRect();
+		const region = trigger.closest('.ek00-scroll')?.getBoundingClientRect();
 		const { clientWidth, clientHeight } = document.documentElement;
-		if (rect.right <= region.left || rect.left >= region.right || rect.bottom <= 0 || rect.top >= clientHeight) {
+		if ((region && (rect.right <= region.left || rect.left >= region.right)) || rect.bottom <= 0 || rect.top >= clientHeight) {
 			menu.hidePopover();
 			return;
 		}

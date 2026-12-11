@@ -396,6 +396,73 @@
 	display: none;
 }
 
+.ek00-order-configuration {
+	display: grid;
+	gap: 6px;
+	max-width: 230px;
+	margin: 0 auto;
+}
+
+.ek00-pack-size,
+.ek00-box-counts label {
+	display: grid;
+	gap: 3px;
+	font-size: 11px;
+	line-height: 1.25;
+}
+
+.ek00-pack-size[hidden],
+.ek00-box-counts[hidden],
+.ek00-packing-status:empty {
+	display: none;
+}
+
+.ek00-box-counts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.ek00-pack-size input,
+.ek00-box-counts input {
+	width: 100%;
+	min-width: 0;
+	height: 32px;
+	padding: 0 6px;
+	text-align: center;
+}
+
+.ek00-pack-size {
+	width: min(100%, 112px);
+	margin: 0 auto;
+}
+
+.ek00-packing-status,
+.ek00-cart-item-packing {
+	color: #506075;
+}
+
+.ek00-packing-status.is-error {
+	color: #973737;
+}
+
+.ek00-variant-boxed .ek00-stepper button {
+	visibility: hidden;
+}
+
+.ek00-standalone-packing {
+	flex: 1 0 100%;
+}
+
+.ek00-standalone-packing .ek00-order-configuration {
+	width: min(100%, 230px);
+	margin-inline: 0;
+}
+
+form.cart:has(.ek00-standalone-packing.ek00-variant-boxed) .quantity :is(.minus, .plus) {
+	visibility: hidden;
+}
+
 .ek00-unavailable {
 	color: #506075;
 }

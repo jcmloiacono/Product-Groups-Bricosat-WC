@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<tr class="ek00-variant-row">
+<tr class="ek00-variant-row" data-min-quantity="<?php echo esc_attr( $minimum ); ?>" data-max-quantity="<?php echo esc_attr( $maximum ); ?>">
 	<th scope="row" class="ek00-sku"><?php echo esc_html( $product->get_sku() ); ?></th>
 	<td class="ek00-description"><?php echo esc_html( $reference ); ?></td>
 	<td>
@@ -20,11 +20,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php endif; ?>
 	</td>
 	<td class="ek00-confezione">
-		<?php if ( $options ) : ?>
-			<?php $selector_id = $form_id . '-confezione'; ?>
-			<div class="ek00-confezione-layout">
-				<?php self::render_selector( $options, $selector_id, $form_id ); ?>
-				<small class="ek00-confezione-description" id="<?php echo esc_attr( $selector_id . '-description' ); ?>"></small>
+		<?php if ( $options || $box_options ) : ?>
+			<div class="ek00-order-configuration">
+				<?php if ( $options ) : ?>
+					<?php $selector_id = $form_id . '-confezione'; ?>
+					<div class="ek00-confezione-layout">
+						<?php self::render_selector( $options, $selector_id, $form_id ); ?>
+						<small class="ek00-confezione-description" id="<?php echo esc_attr( $selector_id . '-description' ); ?>"></small>
+					</div>
+				<?php endif; ?>
+				<?php require __DIR__ . '/box-controls.php'; ?>
 			</div>
 		<?php else : ?>
 			<span aria-label="Nessuna confezione">–</span>
