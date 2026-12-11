@@ -15,7 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<input type="hidden" name="<?php echo esc_attr( Evoklima_Packaging::OPTION ); ?>[_empty]" value="">
 		<div class="ek00-packaging-table-scroll" role="region" aria-labelledby="ek00-packaging-heading" tabindex="0">
 			<table class="widefat striped" id="ek00-packaging-settings">
-				<thead><tr><th scope="col">Codice</th><th scope="col">Descrizione</th><th scope="col">Supplemento unitario (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th><th scope="col"><span class="screen-reader-text">Azioni</span></th></tr></thead>
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'Immagine', 'bricosat-group' ); ?></th>
+						<th scope="col">Codice</th>
+						<th scope="col">Descrizione</th>
+						<th scope="col">Supplemento unitario (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th>
+						<th scope="col"><span class="screen-reader-text">Azioni</span></th>
+					</tr>
+				</thead>
 				<tbody data-next="<?php echo esc_attr( count( $rows ) ); ?>">
 					<?php foreach ( $rows as $index => $row ) { self::row( $index, $row ); } ?>
 				</tbody>
