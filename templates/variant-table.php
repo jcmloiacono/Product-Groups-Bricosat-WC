@@ -39,6 +39,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 </section>
 <div class="ek00-scroll" tabindex="0" role="region" aria-label="Varianti">
 	<table class="ek00-variants-table">
+		<colgroup>
+			<col class="ek00-col-sku">
+			<col class="ek00-col-reference">
+			<col class="ek00-col-quantity">
+			<col>
+			<col class="ek00-col-total">
+			<col class="ek00-col-actions">
+		</colgroup>
 		<thead><tr>
 			<th scope="col">Cod.</th>
 			<th scope="col" class="ek00-description"><?php esc_html_e( 'REF.', 'bricosat-group' ); ?></th>
