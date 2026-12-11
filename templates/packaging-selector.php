@@ -13,10 +13,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$image_url = $form_id && $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : false;
 		$label = $form_id ? $option['code'] : Evoklima_Packaging::selector_label( $option );
 		$size = $form_id ? ( $option['size'] ?? '' ) : '';
+		$caption = $option['description'];
+		if ( $form_id ) {
+			$price = html_entity_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			/* translators: 1: packaging description, 2: price per pack. */
+			$caption = sprintf( __( '%1$s · %2$s/conf.', 'bricosat-group' ), $caption, $price );
+		}
 		if ( '' !== $size ) {
 			$label .= ' · ' . $size;
 		}
 		?>
-		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $option['description'] ); ?>"<?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
+		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $caption ); ?>"<?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
 	<?php endforeach; ?>
 </select>
