@@ -2,15 +2,33 @@
 	overflow-x: auto;
 }
 
+#ek00-packaging-settings td {
+	vertical-align: middle;
+}
+
+.ek00-packaging-actions summary {
+	width: max-content;
+	cursor: pointer;
+}
+
+.ek00-packaging-actions button {
+	display: block;
+	margin-top: 6px;
+}
+
 .ek00-packaging-image-preview img {
 	display: block;
 	width: 64px;
 	height: 64px;
-	margin-bottom: 6px;
 	object-fit: contain;
 }
 
-[data-clear-packaging-image]:not([hidden]) {
+.ek00-packaging-editor label {
 	display: block;
-	margin-top: 4px;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.ek00-packaging-editor input[type="text"] {
+	width: 100%;
 }
