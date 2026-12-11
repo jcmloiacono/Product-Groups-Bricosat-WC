@@ -232,6 +232,7 @@
 
 	scheduleCartSummary();
 	window.addEventListener('pageshow', (event) => {
+		document.querySelectorAll('.ek00-variant-row .ek00-confezione select').forEach(updatePackagingPreview);
 		if (event.persisted) scheduleCartSummary();
 	});
 	window.addEventListener('focus', scheduleCartSummary);
@@ -243,6 +244,30 @@
 	if (window.jQuery) {
 		window.jQuery(document.body).on('added_to_cart removed_from_cart updated_wc_div', scheduleCartSummary);
 		window.jQuery(document).on('wdShopPageInit wdBackHistory wdLoadMoreLoadProducts', scheduleCartSummary);
+	}
+
+	function updatePackagingPreview(select) {
+		const preview = select.parentElement.querySelector('.ek00-confezione-preview');
+		if (!preview) return;
+
+		const option = select.selectedOptions[0];
+		const description = preview.querySelector('.ek00-confezione-description');
+		description.textContent = option?.dataset.description ?? '';
+
+		const previousImage = preview.querySelector('img');
+		const source = option?.dataset.image;
+		if (previousImage?.getAttribute('src') === source) return;
+		previousImage?.remove();
+		if (!source) return;
+
+		const image = document.createElement('img');
+		image.alt = option.dataset.imageAlt ?? '';
+		image.width = 96;
+		image.height = 96;
+		image.decoding = 'async';
+		image.addEventListener('error', () => image.remove(), { once: true });
+		image.src = source;
+		description.before(image);
 	}
 
 	function updateTotal(row) {
@@ -257,8 +282,6 @@
 		}
 		const choice = form.elements.ek00_packaging_code;
 		const quantity = form.elements.quantity;
-		const description = row.querySelector('.ek00-confezione-description');
-		if (description) description.textContent = choice.selectedOptions[0]?.dataset.description ?? '';
 		if (!quantity.checkValidity()) {
 			output.textContent = '–';
 			output.removeAttribute('aria-busy');
@@ -301,8 +324,12 @@
 	});
 
 	document.addEventListener('input', (event) => {
-		if (event.target.matches('.ek00-variant-row input[name="quantity"], .ek00-variant-row select')) {
-			updateTotal(event.target.closest('tr'));
+		const field = event.target;
+		if (field.matches('.ek00-variant-row .ek00-confezione select')) {
+			updatePackagingPreview(field);
+		}
+		if (field.matches('.ek00-variant-row input[name="quantity"], .ek00-variant-row select')) {
+			updateTotal(field.closest('tr'));
 		}
 	});
 })();

@@ -22,7 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<td class="ek00-confezione">
 		<?php if ( $options ) : ?>
 			<?php self::render_selector( $options, $form_id . '-confezione', $form_id ); ?>
-			<small class="ek00-confezione-description" aria-hidden="true"></small>
+			<div class="ek00-confezione-preview">
+				<small class="ek00-confezione-description" aria-hidden="true"></small>
+			</div>
 		<?php else : ?>
 			<span aria-label="Nessuna confezione">–</span>
 		<?php endif; ?>

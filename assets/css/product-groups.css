@@ -287,6 +287,15 @@
 	font-size: 13px;
 }
 
+.ek00-confezione-preview img {
+	display: block;
+	width: 96px;
+	height: 96px;
+	max-width: 100%;
+	margin: 8px auto 0;
+	object-fit: contain;
+}
+
 .ek00-confezione-description {
 	display: block;
 	max-width: 320px;
