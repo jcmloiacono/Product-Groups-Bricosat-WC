@@ -42,18 +42,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<colgroup>
 			<col class="ek00-col-sku">
 			<col class="ek00-col-reference">
-			<col class="ek00-col-quantity">
+			<col class="ek00-col-packaging">
+			<col class="ek00-col-pack-size">
+			<col class="ek00-col-box">
+			<col class="ek00-col-box-quantity">
 			<col>
-			<col class="ek00-col-total">
-			<col class="ek00-col-actions">
 		</colgroup>
 		<thead><tr>
-			<th scope="col">Cod.</th>
-			<th scope="col" class="ek00-description"><?php esc_html_e( 'REF.', 'bricosat-group' ); ?></th>
-			<th scope="col">Qtà da inserire</th>
-			<th scope="col">Confezione</th>
-			<th scope="col">Prezzo totale</th>
-			<th scope="col"><span class="screen-reader-text">Carrello</span></th>
+			<th scope="col"><?php esc_html_e( 'Cod', 'bricosat-group' ); ?></th>
+			<th scope="col" class="ek00-description"><?php esc_html_e( 'Ref', 'bricosat-group' ); ?></th>
+			<th scope="col" title="<?php esc_attr_e( 'Confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf.', 'bricosat-group' ); ?></th>
+			<th scope="col" title="<?php esc_attr_e( 'Pezzi per confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'P.P Conf.', 'bricosat-group' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Box', 'bricosat-group' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Qta. Box', 'bricosat-group' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Prezzo Totale', 'bricosat-group' ); ?></th>
 		</tr></thead>
 		<tbody>
 			<?php foreach ( $rows as $row ) : ?>

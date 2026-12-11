@@ -1,16 +1,10 @@
 <?php
-/** Packing controls associated with the variant purchase form. */
+/** Box selector and its contents, associated with the purchase form. */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<?php if ( $options ) : ?>
-	<label class="ek00-pack-size" hidden>
-		<?php esc_html_e( 'Pezzi per confezione', 'bricosat-group' ); ?>
-		<input type="number" name="<?php echo esc_attr( Bricosat_Boxes::PACK_SIZE ); ?>"<?php if ( $form_id ) : ?> form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> value="1" min="1" step="1" inputmode="numeric" required disabled>
-	</label>
-<?php endif; ?>
 <?php if ( $box_options ) : ?>
 	<?php $box_id = $form_id ? $form_id . '-box' : $box_id; ?>
 	<div class="ek00-confezione-layout ek00-box-picker">
@@ -29,15 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</select>
 		<small class="ek00-confezione-description" id="<?php echo esc_attr( $box_id . '-description' ); ?>"></small>
 	</div>
-	<div class="ek00-box-counts" hidden>
-		<label>
-			<span data-pack-label="<?php esc_attr_e( 'Confezioni per box', 'bricosat-group' ); ?>" data-piece-label="<?php esc_attr_e( 'Pezzi per box', 'bricosat-group' ); ?>"><?php esc_html_e( 'Confezioni per box', 'bricosat-group' ); ?></span>
-			<input type="number" name="<?php echo esc_attr( Bricosat_Boxes::PACKS_PER_BOX ); ?>"<?php if ( $form_id ) : ?> form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> value="1" min="1" step="1" inputmode="numeric" required disabled>
-		</label>
-		<label>
-			<?php esc_html_e( 'Numero di box', 'bricosat-group' ); ?>
-			<input type="number" name="<?php echo esc_attr( Bricosat_Boxes::BOX_COUNT ); ?>"<?php if ( $form_id ) : ?> form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> value="1" min="1" step="1" inputmode="numeric" required disabled>
-		</label>
-	</div>
+	<label class="ek00-packs-per-box" hidden>
+		<span data-pack-label="<?php esc_attr_e( 'Confezioni per box', 'bricosat-group' ); ?>" data-piece-label="<?php esc_attr_e( 'Pezzi per box', 'bricosat-group' ); ?>"><?php esc_html_e( 'Confezioni per box', 'bricosat-group' ); ?></span>
+		<input type="number" class="ek00-packing-input" name="<?php echo esc_attr( Bricosat_Boxes::PACKS_PER_BOX ); ?>"<?php if ( $form_id ) : ?> form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> value="1" min="1" step="1" inputmode="numeric" required disabled>
+	</label>
 <?php endif; ?>
-<small class="ek00-packing-status" aria-live="polite"></small>

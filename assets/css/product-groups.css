@@ -221,7 +221,7 @@
 
 .ek00-scroll table {
 	width: 100%;
-	min-width: 640px;
+	min-width: 760px;
 	margin: 0;
 	border-collapse: collapse;
 	font-size: 12px;
@@ -233,19 +233,23 @@
 }
 
 .ek00-col-reference {
-	width: 76px;
+	width: 72px;
 }
 
-.ek00-col-quantity {
+.ek00-col-packaging {
 	width: 18%;
 }
 
-.ek00-col-total {
-	width: 17%;
+.ek00-col-pack-size {
+	width: 98px;
 }
 
-.ek00-col-actions {
-	width: 15%;
+.ek00-col-box {
+	width: 22%;
+}
+
+.ek00-col-box-quantity {
+	width: 82px;
 }
 
 .ek00-scroll th,
@@ -404,27 +408,30 @@
 }
 
 .ek00-pack-size,
-.ek00-box-counts label {
+.ek00-packs-per-box,
+.ek00-box-quantity {
 	display: grid;
 	gap: 3px;
 	font-size: 11px;
 	line-height: 1.25;
+	width: min(100%, 112px);
+	margin: 0 auto;
 }
 
 .ek00-pack-size[hidden],
-.ek00-box-counts[hidden],
+.ek00-packs-per-box[hidden],
+.ek00-box-quantity[hidden],
+.ek00-pack-size:not([hidden]) + .ek00-packing-placeholder,
+.ek00-box-quantity:not([hidden]) + .ek00-packing-placeholder,
 .ek00-packing-status:empty {
 	display: none;
 }
 
-.ek00-box-counts {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 6px;
+.ek00-variant-box .ek00-packs-per-box:not([hidden]) {
+	margin-top: 6px;
 }
 
-.ek00-pack-size input,
-.ek00-box-counts input {
+.ek00-packing-input {
 	width: 100%;
 	min-width: 0;
 	height: 32px;
@@ -432,9 +439,34 @@
 	text-align: center;
 }
 
-.ek00-pack-size {
-	width: min(100%, 112px);
-	margin: 0 auto;
+.ek00-total-quantity {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin-bottom: 5px;
+}
+
+.ek00-total-quantity label {
+	margin: 0;
+	font-size: 11px;
+}
+
+.ek00-total-quantity .ek00-stepper {
+	margin: 0;
+}
+
+.ek00-purchase-total {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+}
+
+.ek00-purchase-total form {
+	margin: 0;
 }
 
 .ek00-packing-status,
@@ -447,7 +479,7 @@
 }
 
 .ek00-variant-boxed .ek00-stepper button {
-	visibility: hidden;
+	display: none;
 }
 
 .ek00-standalone-packing {

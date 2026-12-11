@@ -251,8 +251,8 @@
 	}
 
 	function syncPacking(row, form, changedField) {
-		const controls = row.querySelector('.ek00-order-configuration');
-		if (!controls) return true;
+		const status = row.querySelector('.ek00-packing-status');
+		if (!status) return true;
 
 		const { quantity, ek00_box_code: box, ek00_pack_size: units, ek00_packs_per_box: packs, ek00_box_count: boxCount } = form.elements;
 		const hasPackaging = Boolean(form.elements.ek00_packaging_code?.value);
@@ -260,7 +260,6 @@
 		const minimum = Number(row.dataset.minQuantity);
 		const maximum = Number(row.dataset.maxQuantity);
 		const packSize = hasPackaging ? units.valueAsNumber : 1;
-		const status = controls.querySelector('.ek00-packing-status');
 		let error = '';
 		let capacityInfo = '';
 
@@ -269,17 +268,18 @@
 			units.closest('label').hidden = !hasPackaging;
 		}
 		if (box) {
-			const counts = controls.querySelector('.ek00-box-counts');
-			counts.hidden = !hasBox;
+			const packField = packs.closest('label');
+			packField.hidden = !hasBox;
+			boxCount.closest('label').hidden = !hasBox;
 			packs.disabled = boxCount.disabled = !hasBox;
-			const label = counts.querySelector('[data-pack-label]');
+			const label = packField.querySelector('[data-pack-label]');
 			label.textContent = hasPackaging ? label.dataset.packLabel : label.dataset.pieceLabel;
 		}
 		row.classList.toggle('ek00-variant-boxed', hasBox);
 		for (const step of row.querySelectorAll('[data-ek00-step]')) step.disabled = hasBox;
 
-		if (hasBox && !quantity.readOnly) controls.dataset.looseQuantity = quantity.value;
-		if (!hasBox && quantity.readOnly) quantity.value = controls.dataset.looseQuantity ?? minimum;
+		if (hasBox && !quantity.readOnly) row.dataset.looseQuantity = quantity.value;
+		if (!hasBox && quantity.readOnly) quantity.value = row.dataset.looseQuantity ?? minimum;
 		quantity.readOnly = hasBox;
 		if (hasBox) {
 			const capacity = Number(box.selectedOptions[0].dataset.capacity);
@@ -366,7 +366,7 @@
 
 	document.addEventListener('input', (event) => {
 		const field = event.target;
-		if (!field.matches('input[name="quantity"], .ek00-order-configuration input, .ek00-order-configuration select')) return;
+		if (!field.matches('input[name="quantity"], .ek00-packing-input, .ek00-confezione-layout select, .ek00-order-configuration select')) return;
 		const row = field.closest('.ek00-variant-row, .ek00-standalone-packing')
 			?? field.closest('form.cart')?.querySelector('.ek00-standalone-packing');
 		if (row) updateTotal(row, field);
