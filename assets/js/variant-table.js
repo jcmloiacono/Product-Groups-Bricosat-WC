@@ -305,6 +305,8 @@
 		}
 		status.textContent = error || capacityInfo;
 		status.classList.toggle('is-error', Boolean(error));
+		const boxedQuantity = row.querySelector('.ek00-boxed-total output');
+		if (hasBox && boxedQuantity) boxedQuantity.value = error ? '–' : quantity.value;
 		const submit = form.querySelector('.ek00-add, .single_add_to_cart_button');
 		if (submit) submit.disabled = Boolean(error);
 		return !error;

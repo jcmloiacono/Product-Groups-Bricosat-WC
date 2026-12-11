@@ -49,6 +49,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</span>
 			</div>
 		<?php endif; ?>
+		<?php if ( $box_options ) : ?>
+			<div class="ek00-boxed-total">
+				<span id="<?php echo esc_attr( $form_id . '-boxed-total' ); ?>"><?php esc_html_e( 'Qtà pezzi', 'bricosat-group' ); ?></span>
+				<output aria-labelledby="<?php echo esc_attr( $form_id . '-boxed-total' ); ?>" aria-atomic="true"></output>
+			</div>
+		<?php endif; ?>
 		<div class="ek00-purchase-total">
 			<output class="ek00-price" aria-live="polite" aria-atomic="true"><?php echo wp_kses_post( $total ); ?></output>
 			<?php if ( $can_add ) : ?>

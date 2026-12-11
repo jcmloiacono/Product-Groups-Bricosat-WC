@@ -458,6 +458,35 @@
 	margin: 0;
 }
 
+.ek00-boxed-total,
+.ek00-variant-boxed .ek00-total-quantity {
+	display: none;
+}
+
+.ek00-variant-boxed .ek00-boxed-total {
+	display: inline-flex;
+	align-items: baseline;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 2px 7px;
+	max-width: 100%;
+	margin-bottom: 5px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: #eaf2fa;
+	color: #173c61;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.ek00-boxed-total output {
+	font-size: 16px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
 .ek00-purchase-total {
 	display: flex;
 	align-items: center;
@@ -477,10 +506,6 @@
 
 .ek00-packing-status.is-error {
 	color: #973737;
-}
-
-.ek00-variant-boxed .ek00-stepper button {
-	display: none;
 }
 
 .ek00-standalone-packing {
