@@ -256,14 +256,15 @@
 
 		const previousImage = preview.querySelector('img');
 		const source = option?.dataset.image;
+		preview.hidden = !source && !description.textContent;
 		if (previousImage?.getAttribute('src') === source) return;
 		previousImage?.remove();
 		if (!source) return;
 
 		const image = document.createElement('img');
 		image.alt = option.dataset.imageAlt ?? '';
-		image.width = 96;
-		image.height = 96;
+		image.width = 64;
+		image.height = 64;
 		image.decoding = 'async';
 		image.addEventListener('error', () => image.remove(), { once: true });
 		image.src = source;
