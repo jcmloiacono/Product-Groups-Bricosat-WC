@@ -6,6 +6,13 @@
 	function renderOption(button, option) {
 		const label = document.createElement('span');
 		label.textContent = option.label;
+		if (option.dataset.size) {
+			const size = document.createElement('span');
+			size.className = 'ek00-confezione-size';
+			size.textContent = `· ${option.dataset.size}`;
+			label.textContent = `${option.value} `;
+			label.append(size);
+		}
 		button.replaceChildren(label);
 
 		if (!option.dataset.image) return;

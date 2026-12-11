@@ -55,12 +55,13 @@ final class Evoklima_Packaging_Admin {
 			}
 			$code = Evoklima_Packaging::code( $row['code'] ?? '' );
 			$description = sanitize_text_field( $row['description'] ?? '' );
+			$size = sanitize_text_field( $row['size'] ?? ( $existing[ $code ]['size'] ?? '' ) );
 			$surcharge = is_scalar( $row['surcharge'] ?? null ) ? trim( (string) $row['surcharge'] ) : '';
 			$image_id = $existing[ $code ]['image_id'] ?? 0;
 			if ( $can_select_image && isset( $row['image_id'] ) ) {
 				$image_id = filter_var( $row['image_id'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 			}
-			if ( '' === $code && '' === $description && '' === $surcharge && ! $image_id ) {
+			if ( '' === $code && '' === $description && '' === $size && '' === $surcharge && ! $image_id ) {
 				continue;
 			}
 			if ( ! preg_match( '/^[A-Z0-9][A-Z0-9_-]{0,31}$/D', $code ) || '' === $description || ! preg_match( '/^\d+(?:[.,]\d+)?$/D', $surcharge ) || ! is_finite( (float) str_replace( ',', '.', $surcharge ) ) ) {
@@ -76,6 +77,9 @@ final class Evoklima_Packaging_Admin {
 				'description' => $description,
 				'surcharge' => wc_format_decimal( str_replace( ',', '.', $surcharge ), wc_get_price_decimals() ),
 			);
+			if ( '' !== $size ) {
+				$catalog[ $code ]['size'] = $size;
+			}
 			if ( $image_id && 'attachment' === get_post_type( $image_id ) && wp_attachment_is_image( $image_id ) ) {
 				$catalog[ $code ]['image_id'] = (int) $image_id;
 			}

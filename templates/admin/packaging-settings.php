@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Immagine', 'bricosat-group' ); ?></th>
 						<th scope="col">Codice</th>
+						<th scope="col"><?php esc_html_e( 'Misura', 'bricosat-group' ); ?></th>
 						<th scope="col">Descrizione</th>
 						<th scope="col">Supplemento unitario (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th>
 						<th scope="col" class="ek00-packaging-actions"><?php esc_html_e( 'Azioni', 'bricosat-group' ); ?></th>

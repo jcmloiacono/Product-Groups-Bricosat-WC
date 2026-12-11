@@ -371,6 +371,10 @@
 	overflow-wrap: anywhere;
 }
 
+.ek00-confezione-size {
+	color: #506075;
+}
+
 .ek00-confezione-trigger img,
 .ek00-confezione-options img {
 	flex: 0 0 32px;

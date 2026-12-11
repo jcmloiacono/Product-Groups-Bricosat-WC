@@ -12,6 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<input type="text" id="ek00-packaging-code" name="code" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,31}" title="<?php esc_attr_e( 'Usa lettere, numeri, trattini o trattini bassi.', 'bricosat-group' ); ?>" data-duplicate-message="<?php esc_attr_e( 'Questo codice è già presente.', 'bricosat-group' ); ?>" required>
 	</p>
 	<p>
+		<label for="ek00-packaging-size"><?php esc_html_e( 'Misura', 'bricosat-group' ); ?></label>
+		<input type="text" id="ek00-packaging-size" name="size" placeholder="8x8">
+	</p>
+	<p>
 		<label for="ek00-packaging-description"><?php esc_html_e( 'Descrizione', 'bricosat-group' ); ?></label>
 		<input type="text" id="ek00-packaging-description" name="description" pattern=".*\S.*" required>
 	</p>
