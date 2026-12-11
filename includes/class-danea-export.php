@@ -1,5 +1,5 @@
 <?php
-/** Adds saved packaging choices to the Raneri Danea order XML. */
+/** Adds saved packaging and boxes to the Raneri Danea order XML. */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Bricosat_Danea_Export {
 	private const PACKAGING_CODE = 'bricosat_packaging_code';
+	private const BOX_CODE = 'bricosat_box_code';
 
 	public static function init() {
 		add_filter( 'raneri_danea_export_orders', array( __CLASS__, 'add_packaging_codes' ), 0 );
@@ -41,6 +42,10 @@ final class Bricosat_Danea_Export {
 				if ( is_string( $code ) && '' !== $code ) {
 					$orders[ $index ]['order_items'][ $position ][ self::PACKAGING_CODE ] = $code;
 				}
+				$box = Bricosat_Boxes::order_code( $item );
+				if ( '' !== $box ) {
+					$orders[ $index ]['order_items'][ $position ][ self::BOX_CODE ] = $box;
+				}
 			}
 		}
 
@@ -49,12 +54,14 @@ final class Bricosat_Danea_Export {
 
 	public static function print_row_notes( $row ) {
 		$code = $row[ self::PACKAGING_CODE ] ?? '';
+		$box = $row[ self::BOX_CODE ] ?? '';
 		$sku = $row['product_sku'] ?? '';
-		if ( '' === $code || '' === $sku ) {
+		if ( '' === $sku || ( '' === $code && '' === $box ) ) {
 			return;
 		}
 
-		$note = $code . '-' . $sku . 'XPz' . $row['quantity'];
+		$note = ( '' === $code ? '' : $code . '-' ) . $sku;
+		$note .= '' === $box ? 'XPz' . $row['quantity'] : 'Pz' . $row['quantity'] . 'Box' . $box;
 		echo '<Notes>' . htmlspecialchars( $note, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8' ) . '</Notes>';
 	}
 }

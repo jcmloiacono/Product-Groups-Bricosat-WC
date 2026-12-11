@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Bricosat_Boxes {
 	public const OPTION = 'ek00_boxes';
 	public const FIELD = 'ek00_box_code';
+	public const ORDER_CODE = '_ek00_box_code';
 	public const PACK_SIZE = 'ek00_pack_size';
 	public const BOX_UNITS = 'ek00_box_units';
 	public const PACKS_PER_BOX = 'ek00_packs_per_box';
@@ -95,6 +96,17 @@ final class Bricosat_Boxes {
 
 	public static function box_for( array $item ) {
 		return empty( $item[ self::FIELD ] ) ? null : ( self::options_for( $item['data'] )[ $item[ self::FIELD ] ] ?? null );
+	}
+
+	public static function order_code( $item ) {
+		$code = $item->get_meta( self::ORDER_CODE );
+		if ( is_string( $code ) && '' !== $code ) {
+			return $code;
+		}
+
+		// Earlier boxed orders stored the code only in the saved display label.
+		$label = $item->get_meta( 'Box' );
+		return is_string( $label ) && preg_match( '/^\d+\s+×\s+([A-Z0-9][A-Z0-9_-]{0,31})\s+·/u', $label, $matches ) ? $matches[1] : '';
 	}
 
 	public static function unit_surcharge( $packaging, $box, array $configuration ) {

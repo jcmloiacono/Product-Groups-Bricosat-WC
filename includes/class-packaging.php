@@ -287,6 +287,9 @@ final class Evoklima_Packaging {
 		foreach ( Bricosat_Boxes::details( $cart_item ) as $key => $value ) {
 			$item->add_meta_data( $key, $value, true );
 		}
+		if ( ! empty( $cart_item[ Bricosat_Boxes::FIELD ] ) ) {
+			$item->add_meta_data( Bricosat_Boxes::ORDER_CODE, $cart_item[ Bricosat_Boxes::FIELD ], true );
+		}
 		$option = self::cart_option( $cart_item );
 		if ( ! $option ) {
 			return;
@@ -296,7 +299,7 @@ final class Evoklima_Packaging {
 	}
 
 	public static function hide_order_packaging_meta( $keys ) {
-		return array_merge( $keys, array( self::ORDER_CODE, self::ORDER_UNIT_SURCHARGE ) );
+		return array_merge( $keys, array( self::ORDER_CODE, self::ORDER_UNIT_SURCHARGE, Bricosat_Boxes::ORDER_CODE ) );
 	}
 
 	public static function total_html( $product, $quantity, $option = null, array $configuration = array() ) {
