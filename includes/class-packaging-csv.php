@@ -49,8 +49,15 @@ final class Bricosat_Packaging_Csv {
 			if ( array( null ) === $fields || array( '' ) === array_map( 'trim', $fields ) ) {
 				continue;
 			}
-			if ( count( $fields ) !== count( $headers ) || 1 !== preg_match( '//u', implode( '', $fields ) ) ) {
-				return self::record_error( $number, __( 'Controlla il numero di colonne, le virgolette e la codifica UTF-8.', 'bricosat-group' ) );
+			if ( count( $fields ) !== count( $headers ) ) {
+				/* translators: 1: column count on the current row, 2: expected column count. */
+				$message = sprintf( __( 'La riga contiene %1$d colonne, ma le intestazioni ne definiscono %2$d. Controlla il separatore e le virgolette.', 'bricosat-group' ), count( $fields ), count( $headers ) );
+				return self::record_error( $number, $message );
+			}
+			foreach ( $fields as $field ) {
+				if ( 1 !== preg_match( '//u', $field ) ) {
+					return self::record_error( $number, __( 'Il testo non è in UTF-8. Salva il file CSV in UTF-8 e riprova.', 'bricosat-group' ) );
+				}
 			}
 			$records[ $number ] = array_combine( $headers, $fields );
 		}
