@@ -5,13 +5,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-packaging-csv.php';
+
 final class Evoklima_Packaging_Admin {
 	const PAGE = 'ek00-confezioni';
 	const SAVE_ACTION = 'ek00_save_catalog';
+	const IMPORT_ACTION = 'ek00_import_catalog';
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_post_' . self::SAVE_ACTION, array( __CLASS__, 'save' ) );
+		add_action( 'admin_post_' . self::IMPORT_ACTION, array( __CLASS__, 'import_csv' ) );
 	}
 
 	public static function add_menu() {
@@ -94,7 +98,7 @@ final class Evoklima_Packaging_Admin {
 		return new WP_Error( 'ek00_duplicate_code', sprintf( __( 'Il codice %s è già presente.', 'bricosat-group' ), $code ) );
 	}
 
-	private static function normalize_row( array $row, $is_box, array $existing = array() ) {
+	private static function normalize_row( array $row, $is_box, array $existing = array(), $importing = false ) {
 		$price_key = $is_box ? 'price' : 'surcharge';
 		$code = Evoklima_Packaging::code( $row['code'] ?? '' );
 		$description = sanitize_text_field( $row['description'] ?? '' );
@@ -128,6 +132,8 @@ final class Evoklima_Packaging_Admin {
 		}
 		if ( $image_id && 'attachment' === get_post_type( $image_id ) && wp_attachment_is_image( $image_id ) ) {
 			$entry['image_id'] = (int) $image_id;
+		} elseif ( $importing && '' !== trim( $image_input ) ) {
+			return new WP_Error( 'ek00_invalid_image', __( 'Inserisci l’ID di un’immagine della Libreria media a cui hai accesso o lascia il campo vuoto.', 'bricosat-group' ) );
 		}
 		return $entry;
 	}
@@ -160,6 +166,52 @@ final class Evoklima_Packaging_Admin {
 		self::redirect( $catalog, $result, __( 'Catalogo salvato.', 'bricosat-group' ) );
 	}
 
+	public static function import_csv() {
+		$catalog = self::submitted_catalog( self::IMPORT_ACTION );
+		$file = $_FILES['catalog_csv'] ?? array();
+		$path = $file['tmp_name'] ?? '';
+		if ( UPLOAD_ERR_OK !== ( $file['error'] ?? null ) || ! is_string( $path ) || ! is_uploaded_file( $path ) ||
+			! is_string( $file['name'] ?? null ) || 'csv' !== strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) ) {
+			self::redirect( 'import', new WP_Error( 'ek00_csv_upload', __( 'Carica un file con estensione .csv entro il limite di caricamento del sito.', 'bricosat-group' ) ) );
+		}
+		$stream = fopen( $path, 'rb' );
+		if ( false === $stream ) {
+			self::redirect( 'import', new WP_Error( 'ek00_csv_read', __( 'Impossibile leggere il file CSV.', 'bricosat-group' ) ) );
+		}
+		try {
+			$records = Bricosat_Packaging_Csv::read( $stream, 'box' === $catalog );
+		} finally {
+			fclose( $stream );
+		}
+		if ( is_wp_error( $records ) ) {
+			self::redirect( 'import', $records );
+		}
+
+		$entries = array();
+		$numbers = array();
+		foreach ( $records as $number => $row ) {
+			$entry = self::normalize_row( $row, 'box' === $catalog, array(), true );
+			if ( is_wp_error( $entry ) ) {
+				self::redirect( 'import', Bricosat_Packaging_Csv::record_error( $number, $entry->get_error_message() ) );
+			}
+			$code = $entry['code'];
+			if ( isset( $entries[ $code ] ) ) {
+				self::redirect( 'import', Bricosat_Packaging_Csv::record_error( $number, self::duplicate_error( $code )->get_error_message() ) );
+			}
+			$entries[ $code ] = $entry;
+			$numbers[ $code ] = $number;
+		}
+		$result = self::change_catalog( self::catalog_option( $catalog ), static function ( $existing ) use ( $entries, $numbers ) {
+			foreach ( array_intersect_key( $numbers, $existing ) as $code => $number ) {
+				return Bricosat_Packaging_Csv::record_error( $number, self::duplicate_error( $code )->get_error_message() );
+			}
+			return $existing + $entries;
+		} );
+		/* translators: %s: number of imported catalog entries. */
+		$message = sprintf( _n( '%s voce importata.', '%s voci importate.', count( $entries ), 'bricosat-group' ), number_format_i18n( count( $entries ) ) );
+		self::redirect( is_wp_error( $result ) ? 'import' : $catalog, $result, $message );
+	}
+
 	private static function redirect( $tab, $result, $message = '' ) {
 		$token = wp_generate_password( 12, false );
 		$error = is_wp_error( $result );
@@ -174,7 +226,7 @@ final class Evoklima_Packaging_Admin {
 
 	public static function render() {
 		$tab = $_GET['tab'] ?? 'confezioni';
-		$tab = in_array( $tab, array( 'confezioni', 'box' ), true ) ? $tab : 'confezioni';
+		$tab = in_array( $tab, array( 'confezioni', 'box', 'import' ), true ) ? $tab : 'confezioni';
 		$is_box = 'box' === $tab;
 		$catalog = (array) get_option( self::catalog_option( $tab ), array() );
 		$revision = self::revision( $catalog );

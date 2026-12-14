@@ -8,12 +8,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wrap">
 	<h1 id="ek00-packaging-heading">Confezioni Danea</h1>
 	<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Cataloghi Danea', 'bricosat-group' ); ?>">
-		<?php foreach ( array( 'confezioni' => __( 'Confezioni', 'bricosat-group' ), 'box' => __( 'Box', 'bricosat-group' ) ) as $name => $label ) : ?>
+		<?php foreach ( array( 'confezioni' => __( 'Confezioni', 'bricosat-group' ), 'box' => __( 'Box', 'bricosat-group' ), 'import' => __( 'Import', 'bricosat-group' ) ) as $name => $label ) : ?>
 			<a href="<?php echo esc_url( self::url( $name ) ); ?>" class="nav-tab<?php echo $tab === $name ? ' nav-tab-active' : ''; ?>"<?php echo $tab === $name ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
 	</nav>
 	<?php if ( $notice ) : ?>
 		<div class="notice <?php echo $notice['error'] ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice['message'] ); ?></p></div>
+	<?php endif; ?>
+	<?php if ( 'import' === $tab ) : ?>
+		<?php require __DIR__ . '/packaging-import.php'; ?>
+	</div>
+		<?php return; ?>
 	<?php endif; ?>
 	<?php if ( $is_box ) : ?>
 		<p>Usa gli stessi codici di <strong>Libero 2</strong> in Danea. Per un articolo con più box, separa i codici con un punto e virgola, ad esempio <code>BOX25;BOX100</code>.</p>
