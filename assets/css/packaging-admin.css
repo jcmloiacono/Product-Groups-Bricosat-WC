@@ -2,6 +2,31 @@
 	overflow-x: auto;
 }
 
+.ek00-packaging-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 8px;
+}
+
+.ek00-packaging-feedback {
+	margin: 0;
+}
+
+.ek00-packaging-feedback:not(:empty) {
+	margin-bottom: 8px;
+}
+
+#ek00-packaging-settings .ek00-packaging-check {
+	width: 22px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#ek00-packaging-settings .ek00-packaging-check input {
+	margin: 0;
+}
+
 #ek00-packaging-settings td {
 	vertical-align: middle;
 }

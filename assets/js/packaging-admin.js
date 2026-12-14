@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	const editor = document.getElementById('ek00-packaging-editor');
 	if (!catalog || !rows || !template || !add || !editor) return;
 
+	const selectAll = document.getElementById('ek00-select-all');
+	const removeSelected = document.getElementById('ek00-remove-selected');
+	const feedback = document.getElementById('ek00-packaging-feedback');
 	const heading = editor.querySelector('h2');
 	const fields = editor.querySelectorAll('input[name]');
 	const code = editor.elements.namedItem('code');
@@ -17,6 +20,45 @@ document.addEventListener('DOMContentLoaded', () => {
 	let returnFocus = add;
 
 	const rowField = (row, key) => row.querySelector(`[data-packaging-value="${key}"]`);
+	const checkboxes = () => rows.querySelectorAll('[data-select-packaging]');
+
+	function syncSelection() {
+		const boxes = Array.from(checkboxes());
+		const selected = boxes.filter((box) => box.checked).length;
+		selectAll.disabled = boxes.length === 0;
+		selectAll.checked = selected > 0 && selected === boxes.length;
+		selectAll.indeterminate = selected > 0 && selected < boxes.length;
+		removeSelected.disabled = selected === 0;
+	}
+
+	function removeRows(items) {
+		for (const row of items) row.remove();
+		syncSelection();
+		feedback.textContent = feedback.dataset.removed;
+	}
+
+	selectAll.addEventListener('change', () => {
+		for (const box of checkboxes()) box.checked = selectAll.checked;
+		syncSelection();
+	});
+
+	rows.addEventListener('change', (event) => {
+		if (event.target.matches('[data-select-packaging]')) syncSelection();
+	});
+
+	removeSelected.addEventListener('click', () => {
+		removeRows(Array.from(rows.querySelectorAll('[data-select-packaging]:checked'), (box) => box.closest('tr')));
+		(selectAll.disabled ? add : selectAll).focus();
+	});
+	window.addEventListener('pageshow', syncSelection);
+	syncSelection();
+
+	catalog.addEventListener('submit', () => {
+		const values = Array.from(rows.rows, (row) => Object.fromEntries(
+			Array.from(row.querySelectorAll('[data-packaging-value]'), (field) => [field.dataset.packagingValue, field.value])
+		));
+		catalog.elements.namedItem('rows').value = JSON.stringify(values);
+	});
 
 	function openEditor(row, trigger) {
 		editingRow = row;
@@ -83,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		const row = action.closest('tr');
 		if (action.hasAttribute('data-remove-packaging')) {
-			row.remove();
+			removeRows([row]);
 			add.focus();
 			return;
 		}
@@ -108,14 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		const row = editingRow || template.content.firstElementChild.cloneNode(true);
 		if (!editingRow) {
 			const index = Number(rows.dataset.next);
-			for (const input of row.querySelectorAll('[data-packaging-value]')) {
-				input.name = input.name.replace('__index__', index);
-			}
 			const menu = row.querySelector('.ek00-packaging-actions-menu');
 			menu.id = menu.id.replace('__index__', index);
 			row.querySelector('.ek00-packaging-actions-trigger').setAttribute('popovertarget', menu.id);
 			rows.dataset.next = index + 1;
 			rows.append(row);
+			syncSelection();
 		}
 
 		for (const field of fields) {
@@ -124,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		for (const label of row.querySelectorAll('[data-packaging-label]')) {
 			label.textContent = rowField(row, label.dataset.packagingLabel).value;
 		}
+		row.querySelector('[data-select-packaging]').setAttribute('aria-label', selectAll.dataset.rowLabel.replace('%s', code.value));
 		const image = preview.querySelector('img');
 		const rowPreview = row.querySelector('.ek00-packaging-image-preview');
 		rowPreview.replaceChildren();

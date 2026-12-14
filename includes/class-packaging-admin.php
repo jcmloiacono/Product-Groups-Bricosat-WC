@@ -7,15 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Evoklima_Packaging_Admin {
 	const PAGE = 'ek00-confezioni';
+	const SAVE_ACTION = 'ek00_save_catalog';
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
-		add_action( 'admin_init', array( __CLASS__, 'register_option' ) );
-		foreach ( array( Evoklima_Packaging::OPTION, Bricosat_Boxes::OPTION ) as $option ) {
-			add_filter( 'option_page_capability_' . $option, static function () {
-				return 'manage_woocommerce';
-			} );
-		}
+		add_action( 'admin_post_' . self::SAVE_ACTION, array( __CLASS__, 'save' ) );
 	}
 
 	public static function add_menu() {
@@ -29,19 +25,6 @@ final class Evoklima_Packaging_Admin {
 		}
 	}
 
-	public static function register_option() {
-		register_setting(
-			Evoklima_Packaging::OPTION,
-			Evoklima_Packaging::OPTION,
-			array( 'type' => 'array', 'sanitize_callback' => array( __CLASS__, 'sanitize' ), 'default' => array() )
-		);
-		register_setting(
-			Bricosat_Boxes::OPTION,
-			Bricosat_Boxes::OPTION,
-			array( 'type' => 'array', 'sanitize_callback' => array( __CLASS__, 'sanitize_boxes' ), 'default' => array() )
-		);
-	}
-
 	public static function enqueue_assets() {
 		$dependencies = array();
 		if ( current_user_can( 'upload_files' ) ) {
@@ -52,78 +35,162 @@ final class Evoklima_Packaging_Admin {
 		wp_enqueue_script( 'ek00-packaging-admin', plugins_url( 'assets/js/packaging-admin.js', BRICOSAT_PRODUCT_GROUPS_FILE ), $dependencies, BRICOSAT_PRODUCT_GROUPS_VERSION, true );
 	}
 
-	public static function sanitize( $submitted ) {
-		return self::sanitize_catalog( $submitted, Evoklima_Packaging::OPTION );
-	}
-
-	public static function sanitize_boxes( $submitted ) {
-		return self::sanitize_catalog( $submitted, Bricosat_Boxes::OPTION );
-	}
-
-	private static function sanitize_catalog( $submitted, $option ) {
-		$catalog = array();
-		$existing = (array) get_option( $option, array() );
-		$can_select_image = current_user_can( 'upload_files' );
-		$is_box = Bricosat_Boxes::OPTION === $option;
-		$price_key = $is_box ? 'price' : 'surcharge';
-		foreach ( (array) $submitted as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-			$code = Evoklima_Packaging::code( $row['code'] ?? '' );
-			$description = sanitize_text_field( $row['description'] ?? '' );
-			$size = sanitize_text_field( $row['size'] ?? ( $existing[ $code ]['size'] ?? '' ) );
-			$price = is_scalar( $row[ $price_key ] ?? null ) ? trim( (string) $row[ $price_key ] ) : '';
-			$capacity = $is_box && is_scalar( $row['capacity'] ?? null ) ? trim( (string) $row['capacity'] ) : '';
-			$image_id = $existing[ $code ]['image_id'] ?? 0;
-			if ( $can_select_image && isset( $row['image_id'] ) ) {
-				$image_id = filter_var( $row['image_id'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
-			}
-			if ( '' === $code && '' === $description && '' === $size && '' === $price && '' === $capacity && ! $image_id ) {
-				continue;
-			}
-			if ( ! preg_match( '/^[A-Z0-9][A-Z0-9_-]{0,31}$/D', $code ) || '' === $description || ! preg_match( '/^\d+(?:[.,]\d+)?$/D', $price ) || ! is_finite( (float) str_replace( ',', '.', $price ) ) ) {
-				add_settings_error( $option, 'ek00_invalid_row', __( 'Ogni voce richiede un codice, una descrizione e un importo non negativo, ad esempio 0,50.', 'bricosat-group' ) );
-				return $existing;
-			}
-			$max_units = filter_var( $capacity, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
-			if ( $is_box && false === $max_units ) {
-				add_settings_error( $option, 'ek00_invalid_capacity', __( 'Inserisci un numero intero positivo per il massimo di prodotti per box.', 'bricosat-group' ) );
-				return $existing;
-			}
-			if ( isset( $catalog[ $code ] ) ) {
-				add_settings_error( $option, 'ek00_duplicate_code', sprintf( 'Il codice %s è presente più di una volta.', $code ) );
-				return $existing;
-			}
-			$catalog[ $code ] = array(
-				'code' => $code,
-				'description' => $description,
-				$price_key => wc_format_decimal( str_replace( ',', '.', $price ), wc_get_price_decimals() ),
-			);
-			if ( $is_box ) {
-				$catalog[ $code ]['capacity'] = $max_units;
-			}
-			if ( '' !== $size ) {
-				$catalog[ $code ]['size'] = $size;
-			}
-			if ( $image_id && 'attachment' === get_post_type( $image_id ) && wp_attachment_is_image( $image_id ) ) {
-				$catalog[ $code ]['image_id'] = (int) $image_id;
-			}
+	private static function submitted_catalog( $action ) {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Non hai i permessi per modificare questi cataloghi.', 'bricosat-group' ), '', array( 'response' => 403 ) );
 		}
+		$catalog = $_POST['catalog'] ?? '';
+		if ( ! in_array( $catalog, array( 'confezioni', 'box' ), true ) ) {
+			wp_die( esc_html__( 'Catalogo non valido.', 'bricosat-group' ), '', array( 'response' => 400 ) );
+		}
+		check_admin_referer( $action . '_' . $catalog, '_wpnonce_' . $catalog );
 		return $catalog;
 	}
 
+	private static function catalog_option( $catalog ) {
+		return 'box' === $catalog ? Bricosat_Boxes::OPTION : Evoklima_Packaging::OPTION;
+	}
+
+	private static function url( $tab ) {
+		$args = array( 'page' => self::PAGE );
+		if ( 'confezioni' !== $tab ) {
+			$args['tab'] = $tab;
+		}
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	private static function revision( array $rows ) {
+		return hash( 'sha256', serialize( $rows ) );
+	}
+
+	private static function change_catalog( $option, callable $change ) {
+		global $wpdb;
+
+		// Serialize imports and editor saves before reading the current option.
+		$lock = 'ek00_' . md5( DB_NAME . ':' . $wpdb->options . ':' . $option );
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) {
+			return new WP_Error( 'ek00_catalog_busy', __( 'Il catalogo è occupato. Riprova tra poco.', 'bricosat-group' ) );
+		}
+		try {
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			wp_cache_delete( $option, 'options' );
+			$existing = (array) get_option( $option, array() );
+			$updated = $change( $existing );
+			if ( is_wp_error( $updated ) ) {
+				return $updated;
+			}
+			if ( $existing !== $updated && ! update_option( $option, $updated ) ) {
+				return new WP_Error( 'ek00_catalog_save', __( 'Impossibile salvare il catalogo. Riprova.', 'bricosat-group' ) );
+			}
+			return true;
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	private static function duplicate_error( $code ) {
+		/* translators: %s: duplicate catalog code. */
+		return new WP_Error( 'ek00_duplicate_code', sprintf( __( 'Il codice %s è già presente.', 'bricosat-group' ), $code ) );
+	}
+
+	private static function normalize_row( array $row, $is_box, array $existing = array() ) {
+		$price_key = $is_box ? 'price' : 'surcharge';
+		$code = Evoklima_Packaging::code( $row['code'] ?? '' );
+		$description = sanitize_text_field( $row['description'] ?? '' );
+		$size = sanitize_text_field( $row['size'] ?? ( $existing[ $code ]['size'] ?? '' ) );
+		$price = is_scalar( $row[ $price_key ] ?? null ) ? trim( (string) $row[ $price_key ] ) : '';
+		$price = str_replace( ',', '.', $price );
+		if ( ! preg_match( '/^[A-Z0-9][A-Z0-9_-]{0,31}$/D', $code ) || '' === $description || ! preg_match( '/^\d+(?:\.\d+)?$/D', $price ) || ! is_finite( (float) $price ) ) {
+			return new WP_Error( 'ek00_invalid_row', __( 'Ogni voce richiede un codice, una descrizione e un importo non negativo, ad esempio 0,50.', 'bricosat-group' ) );
+		}
+		$entry = array(
+			'code' => $code,
+			'description' => $description,
+			$price_key => wc_format_decimal( $price, wc_get_price_decimals() ),
+		);
+		if ( $is_box ) {
+			$capacity = filter_var( $row['capacity'] ?? '', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+			if ( false === $capacity ) {
+				return new WP_Error( 'ek00_invalid_capacity', __( 'Il massimo di prodotti per box deve essere un numero intero positivo.', 'bricosat-group' ) );
+			}
+			$entry['capacity'] = $capacity;
+		}
+		if ( '' !== $size ) {
+			$entry['size'] = $size;
+		}
+
+		$image_input = $row['image_id'] ?? '';
+		$can_select_image = current_user_can( 'upload_files' );
+		$image_id = $existing[ $code ]['image_id'] ?? 0;
+		if ( $can_select_image && isset( $row['image_id'] ) ) {
+			$image_id = filter_var( $image_input, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+		}
+		if ( $image_id && 'attachment' === get_post_type( $image_id ) && wp_attachment_is_image( $image_id ) ) {
+			$entry['image_id'] = (int) $image_id;
+		}
+		return $entry;
+	}
+
+	public static function save() {
+		$catalog = self::submitted_catalog( self::SAVE_ACTION );
+		$payload = $_POST['rows'] ?? null;
+		$revision = $_POST['catalog_revision'] ?? '';
+		$rows = is_string( $payload ) ? json_decode( wp_unslash( $payload ) ) : null;
+		if ( ! is_array( $rows ) || ! is_string( $revision ) ) {
+			self::redirect( $catalog, new WP_Error( 'ek00_invalid_catalog', __( 'Impossibile leggere le modifiche al catalogo. Ricarica la pagina e riprova.', 'bricosat-group' ) ) );
+		}
+		$result = self::change_catalog( self::catalog_option( $catalog ), static function ( $existing ) use ( $catalog, $rows, $revision ) {
+			if ( ! hash_equals( self::revision( $existing ), $revision ) ) {
+				return new WP_Error( 'ek00_catalog_changed', __( 'Il catalogo è cambiato dopo l’apertura della pagina. Controlla le voci aggiornate e applica di nuovo le modifiche.', 'bricosat-group' ) );
+			}
+			$updated = array();
+			foreach ( $rows as $row ) {
+				$entry = self::normalize_row( (array) $row, 'box' === $catalog, $existing );
+				if ( is_wp_error( $entry ) ) {
+					return $entry;
+				}
+				if ( isset( $updated[ $entry['code'] ] ) ) {
+					return self::duplicate_error( $entry['code'] );
+				}
+				$updated[ $entry['code'] ] = $entry;
+			}
+			return $updated;
+		} );
+		self::redirect( $catalog, $result, __( 'Catalogo salvato.', 'bricosat-group' ) );
+	}
+
+	private static function redirect( $tab, $result, $message = '' ) {
+		$token = wp_generate_password( 12, false );
+		$error = is_wp_error( $result );
+		set_transient( self::notice_key( $token ), array( 'error' => $error, 'message' => $error ? $result->get_error_message() : $message ), MINUTE_IN_SECONDS );
+		wp_safe_redirect( add_query_arg( 'ek00_notice', $token, self::url( $tab ) ), 303 );
+		exit;
+	}
+
+	private static function notice_key( $token ) {
+		return 'ek00_catalog_' . get_current_user_id() . '_' . $token;
+	}
+
 	public static function render() {
-		$is_box = 'box' === ( $_GET['tab'] ?? '' );
-		$option = $is_box ? Bricosat_Boxes::OPTION : Evoklima_Packaging::OPTION;
+		$tab = $_GET['tab'] ?? 'confezioni';
+		$tab = in_array( $tab, array( 'confezioni', 'box' ), true ) ? $tab : 'confezioni';
+		$is_box = 'box' === $tab;
+		$catalog = (array) get_option( self::catalog_option( $tab ), array() );
+		$revision = self::revision( $catalog );
+		$rows = array_values( $catalog );
 		$price_label = $is_box ? __( 'Prezzo per box', 'bricosat-group' ) : __( 'Supplemento per confezione', 'bricosat-group' );
-		$rows = array_values( (array) get_option( $option, array() ) );
+		$notice = null;
+		$token = $_GET['ek00_notice'] ?? '';
+		if ( is_string( $token ) && preg_match( '/^[A-Za-z0-9]{12}$/D', $token ) ) {
+			$key = self::notice_key( $token );
+			$notice = get_transient( $key );
+			delete_transient( $key );
+		}
 		require dirname( __DIR__ ) . '/templates/admin/packaging-settings.php';
 	}
 
-	private static function row( $index, $row, $option ) {
-		$name = $option . '[' . $index . ']';
-		$is_box = Bricosat_Boxes::OPTION === $option;
+	private static function row( $index, $row, $is_box ) {
 		$price_key = $is_box ? 'price' : 'surcharge';
 		$price = isset( $row[ $price_key ] ) ? wc_format_localized_decimal( $row[ $price_key ] ) : '';
 		$image_id = (int) ( $row['image_id'] ?? 0 );
