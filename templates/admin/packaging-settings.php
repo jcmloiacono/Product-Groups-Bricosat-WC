@@ -50,9 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<th scope="col">Codice</th>
 						<th scope="col"><?php esc_html_e( 'Misura', 'bricosat-group' ); ?></th>
 						<th scope="col">Descrizione</th>
-						<?php if ( $is_box ) : ?>
-							<th scope="col"><?php esc_html_e( 'Max prodotti per box', 'bricosat-group' ); ?></th>
-						<?php endif; ?>
+						<th scope="col"><?php echo esc_html( $capacity_label ); ?></th>
 						<th scope="col"><?php echo esc_html( $price_label ); ?> (<?php echo esc_html( get_woocommerce_currency() ); ?>)</th>
 						<th scope="col" class="ek00-packaging-actions"><?php esc_html_e( 'Azioni', 'bricosat-group' ); ?></th>
 					</tr>

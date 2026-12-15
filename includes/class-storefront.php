@@ -197,16 +197,14 @@ final class Evoklima_Storefront {
 		global $product;
 		$options = Evoklima_Packaging::options_for( $product );
 		$box_options = Bricosat_Boxes::options_for( $product );
-		if ( $box_options ) {
-			$form_id = '';
-			$box_id = wp_unique_id( 'ek00-standalone-box-' );
-			$minimum = $product->get_min_purchase_quantity();
-			$maximum = $product->get_max_purchase_quantity();
-			require dirname( __DIR__ ) . '/templates/standalone-box.php';
-		} elseif ( $options ) {
-			$id = wp_unique_id( 'ek00-confezione-' );
-			require dirname( __DIR__ ) . '/templates/standalone-packaging.php';
+		if ( ! $options && ! $box_options ) {
+			return;
 		}
+		$form_id = '';
+		$box_id = wp_unique_id( 'ek00-standalone-box-' );
+		$minimum = $product->get_min_purchase_quantity();
+		$maximum = $product->get_max_purchase_quantity();
+		require dirname( __DIR__ ) . '/templates/standalone-box.php';
 	}
 
 	public static function render_selector( $options, $id, $form_id = '' ) {

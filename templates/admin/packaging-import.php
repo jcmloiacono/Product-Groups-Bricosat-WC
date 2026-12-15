@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <p><?php esc_html_e( 'Usa il modello del catalogo che vuoi importare. Salva il file in UTF-8 e mantieni le intestazioni.', 'bricosat-group' ); ?></p>
 <p><?php esc_html_e( 'I codici devono essere univoci nel catalogo scelto. Se il file contiene un duplicato o una riga non valida, l’importazione si interrompe senza salvare alcuna voce.', 'bricosat-group' ); ?></p>
-<p><?php esc_html_e( 'Misura e immagine sono facoltative. Per l’immagine usa l’ID di un file già presente nella Libreria media.', 'bricosat-group' ); ?></p>
+<p><?php esc_html_e( 'Misura e immagine sono facoltative. Per l’immagine usa l’ID di un file già presente nella Libreria media. La capacità è obbligatoria per i box e facoltativa per le confezioni.', 'bricosat-group' ); ?></p>
 <div class="ek00-import-catalogs">
 	<?php foreach ( array( 'confezioni' => __( 'Confezioni', 'bricosat-group' ), 'box' => __( 'Box', 'bricosat-group' ) ) as $name => $label ) : ?>
 		<form class="card" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" aria-labelledby="<?php echo esc_attr( 'ek00-import-' . $name ); ?>">

@@ -290,7 +290,9 @@
 		if (!status) return true;
 
 		const { quantity, ek00_box_code: box, ek00_pack_size: units, ek00_packs_per_box: packs, ek00_box_count: boxCount } = form.elements;
-		const hasPackaging = Boolean(form.elements.ek00_packaging_code?.value);
+		const packaging = form.elements.ek00_packaging_code?.selectedOptions[0];
+		const hasPackaging = Boolean(packaging?.value);
+		const packCapacity = Number(packaging?.dataset.capacity ?? 0);
 		const hasBox = Boolean(box?.value);
 		const minimum = Number(row.dataset.minQuantity);
 		const maximum = Number(row.dataset.maxQuantity);
@@ -301,6 +303,11 @@
 		if (units) {
 			units.disabled = !hasPackaging;
 			units.closest('label').hidden = !hasPackaging;
+			if (packCapacity > 0) units.max = packCapacity;
+			else units.removeAttribute('max');
+			if (hasPackaging && (!units.checkValidity() || !Number.isSafeInteger(packSize))) {
+				error = units.validity.rangeOverflow ? packaging.dataset.capacityError : ek00VariantTable.packingQuantity;
+			}
 		}
 		if (box) {
 			const packField = packs.closest('label');
@@ -317,7 +324,7 @@
 		if (hasBox && !quantity.readOnly) row.dataset.looseQuantity = quantity.value;
 		if (!hasBox && quantity.readOnly) quantity.value = row.dataset.looseQuantity ?? minimum;
 		quantity.readOnly = hasBox;
-		if (hasBox) {
+		if (!error && hasBox) {
 			const capacity = Number(box.selectedOptions[0].dataset.capacity);
 			const maxPacks = packSize > 0 ? Math.floor(capacity / packSize) : 0;
 			packs.max = maxPacks;
@@ -329,14 +336,12 @@
 			else if (packs.valueAsNumber > maxPacks) error = ek00VariantTable.boxTooFull;
 			else if (!packs.checkValidity() || !boxCount.checkValidity() || !Number.isSafeInteger(totalUnits) || totalUnits < minimum || (maximum > 0 && totalUnits > maximum)) error = ek00VariantTable.packingQuantity;
 			else capacityInfo = ek00VariantTable.boxCapacity.replace('%1$s', boxUnits).replace('%2$s', capacity);
-		} else if (Number.isSafeInteger(packSize) && packSize > 0) {
+		} else if (!error) {
 			const minPacked = Math.ceil(minimum / packSize) * packSize;
 			quantity.min = minPacked;
 			quantity.step = packSize;
 			if (units && changedField === units && Number(quantity.value) < minPacked && (maximum <= 0 || minPacked <= maximum)) quantity.value = minPacked;
 			if (!quantity.checkValidity() || Number(quantity.value) % packSize !== 0 || (maximum > 0 && Number(quantity.value) > maximum)) error = ek00VariantTable.packingQuantity;
-		} else {
-			error = ek00VariantTable.packingQuantity;
 		}
 		status.textContent = error || capacityInfo;
 		status.classList.toggle('is-error', Boolean(error));

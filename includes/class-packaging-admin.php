@@ -113,10 +113,15 @@ final class Evoklima_Packaging_Admin {
 			'description' => $description,
 			$price_key => wc_format_decimal( $price, wc_get_price_decimals() ),
 		);
-		if ( $is_box ) {
-			$capacity = filter_var( $row['capacity'] ?? '', FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+		$capacity_input = $row['capacity'] ?? '';
+		$capacity_input = is_string( $capacity_input ) ? trim( $capacity_input ) : $capacity_input;
+		if ( $is_box || '' !== $capacity_input ) {
+			$capacity = filter_var( $capacity_input, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 			if ( false === $capacity ) {
-				return new WP_Error( 'ek00_invalid_capacity', __( 'Il massimo di prodotti per box deve essere un numero intero positivo.', 'bricosat-group' ) );
+				$message = $is_box
+					? __( 'Il massimo di prodotti per box deve essere un numero intero positivo.', 'bricosat-group' )
+					: __( 'Il massimo di prodotti per confezione deve essere un numero intero positivo. Lascia il campo vuoto per non impostare un limite.', 'bricosat-group' );
+				return new WP_Error( 'ek00_invalid_capacity', $message );
 			}
 			$entry['capacity'] = $capacity;
 		}
@@ -232,6 +237,7 @@ final class Evoklima_Packaging_Admin {
 		$revision = self::revision( $catalog );
 		$rows = array_values( $catalog );
 		$price_label = $is_box ? __( 'Prezzo per box', 'bricosat-group' ) : __( 'Supplemento per confezione', 'bricosat-group' );
+		$capacity_label = $is_box ? __( 'Max prodotti per box', 'bricosat-group' ) : __( 'Max prodotti per confezione', 'bricosat-group' );
 		$notice = null;
 		$token = $_GET['ek00_notice'] ?? '';
 		if ( is_string( $token ) && preg_match( '/^[A-Za-z0-9]{12}$/D', $token ) ) {

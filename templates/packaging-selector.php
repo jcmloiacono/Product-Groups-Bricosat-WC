@@ -14,15 +14,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$label = $form_id ? $option['code'] : Evoklima_Packaging::selector_label( $option );
 		$size = $form_id ? ( $option['size'] ?? '' ) : '';
 		$caption = $option['description'];
+		$capacity = (int) ( $option['capacity'] ?? 0 );
 		if ( $form_id ) {
 			$price = html_entity_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			/* translators: 1: packaging description, 2: price per pack. */
 			$caption = sprintf( __( '%1$s · %2$s/conf.', 'bricosat-group' ), $caption, $price );
 		}
+		if ( $capacity > 0 ) {
+			/* translators: %d: maximum pieces per pack. */
+			$capacity_label = sprintf( __( 'Max %d pz/conf.', 'bricosat-group' ), $capacity );
+			if ( $form_id ) {
+				$caption .= ' · ' . $capacity_label;
+			} else {
+				$label .= ' · ' . $capacity_label;
+			}
+		}
 		if ( '' !== $size ) {
 			$label .= ' · ' . $size;
 		}
 		?>
-		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $caption ); ?>"<?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
+		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $caption ); ?>"<?php if ( $capacity > 0 ) : ?> data-capacity="<?php echo esc_attr( $capacity ); ?>" data-capacity-error="<?php echo esc_attr( Bricosat_Boxes::pack_capacity_message( $option ) ); ?>"<?php endif; ?><?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
 	<?php endforeach; ?>
 </select>

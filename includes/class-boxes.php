@@ -25,12 +25,17 @@ final class Bricosat_Boxes {
 		add_filter( 'woocommerce_cart_item_quantity', array( __CLASS__, 'classic_quantity_input' ), 10, 3 );
 	}
 
-	public static function from_request( $product, $packaging_code, array $request, $quantity ) {
+	public static function from_request( $product, ?array $packaging, array $request, $quantity ) {
 		$submitted = $request[ self::FIELD ] ?? '';
 		$code = Evoklima_Packaging::code( $submitted );
-		$pack_size = '' === $packaging_code ? 1 : self::positive_int( $request[ self::PACK_SIZE ] ?? 1 );
+		$pack_size = $packaging ? self::positive_int( $request[ self::PACK_SIZE ] ?? 1 ) : 1;
 		if ( ! is_string( $submitted ) || ! $pack_size ) {
 			return self::quantity_error();
+		}
+
+		$pack_error = self::pack_capacity_error( $packaging, $pack_size );
+		if ( $pack_error ) {
+			return $pack_error;
 		}
 
 		$configuration = $pack_size > 1 ? array( self::PACK_SIZE => $pack_size ) : array();
@@ -66,6 +71,18 @@ final class Bricosat_Boxes {
 	private static function has_complete_groups( $quantity, $size ) {
 		$pieces = self::positive_int( $quantity );
 		return $pieces && 0 === $pieces % $size;
+	}
+
+	public static function pack_capacity_message( array $packaging ) {
+		/* translators: 1: packaging code, 2: maximum pieces per pack. */
+		return sprintf( __( 'La confezione %1$s può contenere al massimo %2$d pezzi.', 'bricosat-group' ), $packaging['code'], $packaging['capacity'] );
+	}
+
+	private static function pack_capacity_error( ?array $packaging, $pack_size ) {
+		$capacity = $packaging['capacity'] ?? 0;
+		return $capacity > 0 && $pack_size > $capacity
+			? new WP_Error( 'ek00_pack_capacity', self::pack_capacity_message( $packaging ) )
+			: null;
 	}
 
 	private static function capacity_error() {
@@ -116,6 +133,10 @@ final class Bricosat_Boxes {
 
 	public static function validate_item( array $item, $quantity ) {
 		$pack_size = $item[ self::PACK_SIZE ] ?? 1;
+		$pack_error = self::pack_capacity_error( Evoklima_Packaging::cart_option( $item ), $pack_size );
+		if ( $pack_error ) {
+			return $pack_error;
+		}
 		$box_units = $item[ self::BOX_UNITS ] ?? 0;
 		if ( ! empty( $item[ self::FIELD ] ) ) {
 			$box = self::box_for( $item );

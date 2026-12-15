@@ -19,12 +19,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<label for="ek00-packaging-description"><?php esc_html_e( 'Descrizione', 'bricosat-group' ); ?></label>
 		<input type="text" id="ek00-packaging-description" name="description" pattern=".*\S.*" required>
 	</p>
-	<?php if ( $is_box ) : ?>
-		<p>
-			<label for="ek00-box-capacity"><?php esc_html_e( 'Max prodotti per box', 'bricosat-group' ); ?></label>
-			<input type="text" id="ek00-box-capacity" name="capacity" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="25" required>
-		</p>
-	<?php endif; ?>
+	<p>
+		<label for="ek00-packaging-capacity"><?php echo esc_html( $capacity_label ); ?></label>
+		<input type="text" id="ek00-packaging-capacity" name="capacity" inputmode="numeric" pattern="[1-9][0-9]*"<?php if ( $is_box ) : ?> required<?php else : ?> aria-describedby="ek00-packaging-capacity-help"<?php endif; ?>>
+		<?php if ( ! $is_box ) : ?>
+			<span id="ek00-packaging-capacity-help" class="description"><?php esc_html_e( 'Lascia vuoto per non impostare un limite per confezione.', 'bricosat-group' ); ?></span>
+		<?php endif; ?>
+	</p>
 	<p>
 		<label for="ek00-packaging-price">
 			<?php echo esc_html( $price_label ); ?> (<?php echo esc_html( get_woocommerce_currency() ); ?>)
