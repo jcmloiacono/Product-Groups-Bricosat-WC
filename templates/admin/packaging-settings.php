@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<button type="button" class="button" id="ek00-remove-selected" disabled><?php esc_html_e( 'Rimuovi selezionati', 'bricosat-group' ); ?></button>
 			<?php submit_button( null, 'primary', 'submit', false ); ?>
 		</div>
-		<p class="ek00-packaging-feedback" id="ek00-packaging-feedback" role="status" data-removed="<?php esc_attr_e( 'Voci rimosse dalla tabella. Salva le modifiche per confermare.', 'bricosat-group' ); ?>"></p>
+		<p class="ek00-packaging-feedback" id="ek00-packaging-feedback" role="status" data-pending="<?php esc_attr_e( 'Modifiche in attesa. Seleziona «Salva le modifiche» per applicarle al catalogo.', 'bricosat-group' ); ?>" data-removed="<?php esc_attr_e( 'Voci rimosse dalla tabella. Salva le modifiche per confermare.', 'bricosat-group' ); ?>"></p>
 		<div class="ek00-packaging-table-scroll" role="region" aria-labelledby="ek00-packaging-heading" tabindex="0">
 			<table class="widefat striped" id="ek00-packaging-settings">
 				<thead>

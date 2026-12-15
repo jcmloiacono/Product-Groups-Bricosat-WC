@@ -170,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		rowPreview.replaceChildren();
 		if (image) rowPreview.append(image.cloneNode(true));
 		closeEditor();
+		feedback.textContent = feedback.dataset.pending;
 	});
 
 	if (!selectImage) return;
