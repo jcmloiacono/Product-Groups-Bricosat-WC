@@ -2,8 +2,57 @@
 	const selector = '.ek00-confezione-layout select';
 	const pickers = new WeakMap();
 	const supportsPopover = 'showPopover' in HTMLElement.prototype;
+	let preview;
+	let previewAnchor;
+	let previewClose;
+
+	function hidePreview() {
+		clearTimeout(previewClose);
+		if (!previewAnchor) return;
+		previewAnchor = null;
+		preview.hidePopover();
+	}
+
+	function schedulePreviewClose() {
+		clearTimeout(previewClose);
+		previewClose = setTimeout(hidePreview, 180);
+	}
+
+	function showPreview(image) {
+		clearTimeout(previewClose);
+		if (!image.naturalWidth) return;
+		if (!preview) {
+			preview = document.createElement('img');
+			preview.className = 'ek00-confezione-preview';
+			preview.alt = '';
+			preview.setAttribute('aria-hidden', 'true');
+			preview.setAttribute('popover', 'manual');
+			preview.addEventListener('pointerenter', () => clearTimeout(previewClose));
+			preview.addEventListener('pointerleave', hidePreview);
+			document.body.append(preview);
+		}
+		previewAnchor = image;
+		preview.src = image.currentSrc || image.src;
+		preview.showPopover();
+
+		const selector = image.closest('.ek00-confezione-options') ?? image.parentElement;
+		const { left, right } = selector.getBoundingClientRect();
+		const { top, height } = image.getBoundingClientRect();
+		const { clientWidth, clientHeight } = document.documentElement;
+		const edge = 8;
+		const gap = 8;
+		const rightSpace = clientWidth - right;
+		const beside = rightSpace >= preview.offsetWidth + edge + gap || rightSpace >= left
+			? right + gap
+			: left - preview.offsetWidth - gap;
+		const x = Math.max(edge, Math.min(beside, clientWidth - preview.offsetWidth - edge));
+		const y = Math.max(edge, Math.min(top + (height - preview.offsetHeight) / 2, clientHeight - preview.offsetHeight - edge));
+		preview.style.setProperty('--ek00-preview-top', y + 'px');
+		preview.style.setProperty('--ek00-preview-left', x + 'px');
+	}
 
 	function renderOption(button, option) {
+		if (button.contains(previewAnchor)) hidePreview();
 		const label = document.createElement('span');
 		label.textContent = option.label;
 		if (option.dataset.size) {
@@ -22,6 +71,12 @@
 		image.height = 32;
 		image.decoding = 'async';
 		image.addEventListener('error', () => image.remove(), { once: true });
+		image.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'mouse') showPreview(image);
+		});
+		image.addEventListener('pointerleave', () => {
+			if (previewAnchor === image) schedulePreviewClose();
+		});
 		image.src = option.dataset.image;
 		button.prepend(image);
 	}
@@ -95,6 +150,7 @@
 
 		menu.addEventListener('toggle', (event) => {
 			const open = event.newState === 'open';
+			if ((open ? trigger : menu).contains(previewAnchor)) hidePreview();
 			trigger.setAttribute('aria-expanded', String(open));
 			if (open) {
 				positionMenu(menu);
@@ -151,7 +207,20 @@
 	});
 
 	if (supportsPopover) {
+		document.addEventListener('focusin', (event) => {
+			if (!event.target.matches('.ek00-confezione-trigger:focus-visible, .ek00-confezione-options button:focus-visible')) return;
+			const image = event.target.querySelector('img');
+			if (image) showPreview(image);
+		});
+		document.addEventListener('focusout', (event) => {
+			if (event.target.contains(previewAnchor)) hidePreview();
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') hidePreview();
+		});
+
 		const positionOpenMenu = () => {
+			hidePreview();
 			const menu = document.querySelector('.ek00-confezione-options:popover-open');
 			if (menu) positionMenu(menu);
 		};

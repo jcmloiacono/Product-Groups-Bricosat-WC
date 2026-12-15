@@ -399,6 +399,22 @@
 	object-fit: contain;
 }
 
+.ek00-confezione-preview:popover-open {
+	position: fixed;
+	inset: var(--ek00-preview-top, -1000px) auto auto var(--ek00-preview-left, 0);
+	box-sizing: border-box;
+	width: min(252px, calc(100vw - 16px), calc(100vh - 16px));
+	aspect-ratio: 1;
+	height: auto;
+	margin: 0;
+	padding: 8px;
+	border: 1px solid #d5dee8;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 6px 20px rgb(21 41 63 / 15%);
+	object-fit: contain;
+}
+
 .ek00-confezione-description {
 	display: block;
 	margin-top: 4px;
