@@ -111,11 +111,16 @@ final class Evoklima_Storefront {
 				$variants[] = array(
 					'product'   => $product,
 					'reference' => $reference,
+					'is_promo'  => str_ends_with( strtoupper( trim( $product->get_sku() ) ), 'P' ),
 					'sort_key'  => self::reference_sort_key( $reference ),
 				);
 			}
 		}
 		usort( $variants, static function ( $left, $right ) {
+			$promo_priority = $left['is_promo'] <=> $right['is_promo'];
+			if ( 0 !== $promo_priority ) {
+				return $promo_priority;
+			}
 			$left_key = $left['sort_key'];
 			$right_key = $right['sort_key'];
 			$priority = ( $right_key[0] ?? 0 ) <=> ( $left_key[0] ?? 0 );
