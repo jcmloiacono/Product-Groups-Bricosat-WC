@@ -66,6 +66,7 @@ final class Evoklima_Group_Cart {
 					'packaging'        => Evoklima_Packaging::cart_packaging_label( $item ) ?: __( 'Senza confezione', 'bricosat-group' ),
 					'packagingCode'    => $item[ Evoklima_Packaging::FIELD ] ?? '',
 					'packagingOptions' => Evoklima_Packaging::cart_selector_options( $item ),
+					'packingDetails'   => implode( ' · ', Bricosat_Boxes::details( $item ) ),
 					'quantity'         => wc_stock_amount( $item['quantity'] ),
 					'subtotal'         => wp_kses_post( wc_price( $subtotal ) ),
 					'limits'           => $quantity_limits->get_cart_item_quantity_limits( $item ),

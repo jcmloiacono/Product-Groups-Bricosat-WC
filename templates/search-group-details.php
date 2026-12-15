@@ -14,4 +14,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php endif; ?>
 	</div>
 </div>
-<?php self::render_variant_table( $rows, $product->get_id() ); ?>
+<?php self::render_variant_table( $rows, $product->get_id(), $title ); ?>

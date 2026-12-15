@@ -1,5 +1,5 @@
 === Bricosat – Gruppi prodotto e Confezioni ===
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 Requires PHP: 8.0
 Requires Plugins: WooCommerce
 Testato con WordPress 7.2 e WooCommerce 11.3.1.

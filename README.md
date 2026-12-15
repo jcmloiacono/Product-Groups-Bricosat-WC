@@ -13,6 +13,7 @@ This is a store-specific implementation for Bricosat. Its grouping rules, metada
 - Displays related items in a product table, with quantities, availability and cart actions.
 - Manages packaging options and per-unit surcharges through a WooCommerce administration screen.
 - Reads packaging codes from imported Danea product metadata and records the selected option on the order.
+- Adds saved packaging and box notes to order XML through the Easyfatt Sync export filter.
 
 ### Requirements and setup
 
@@ -39,6 +40,7 @@ Plugin WooCommerce per organizzare prodotti correlati importati da Danea Easyfat
 - Mostra una tabella degli articoli correlati con quantità, disponibilità e azioni per il carrello.
 - Gestisce le confezioni e i supplementi unitari da una schermata di amministrazione WooCommerce.
 - Legge i codici delle confezioni dai metadati importati da Danea e registra l'opzione scelta nell'ordine.
+- Aggiunge le note di confezioni e box salvate al file XML degli ordini tramite il filtro di esportazione di Easyfatt Sync.
 
 ### Requisiti e configurazione
 
