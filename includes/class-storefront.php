@@ -103,12 +103,27 @@ final class Evoklima_Storefront {
 			echo '<p class="ek00-empty">Nessuna variante trovata.</p>';
 			return;
 		}
+		$variants = array();
+		foreach ( $rows as $row ) {
+			$product = wc_get_product( $row->ID );
+			if ( $product ) {
+				$reference = self::variant_reference( Evoklima_Variant_Titles::product_title( $product ), $group_title );
+				$variants[] = array(
+					'product'   => $product,
+					'reference' => $reference,
+					'sort_key'  => self::reference_sort_key( $reference ),
+				);
+			}
+		}
+		usort( $variants, static function ( $left, $right ) {
+			$length = max( count( $left['sort_key'] ), count( $right['sort_key'] ) );
+			return array_pad( $right['sort_key'], $length, 0 ) <=> array_pad( $left['sort_key'], $length, 0 );
+		} );
 		require dirname( __DIR__ ) . '/templates/variant-table.php';
 	}
 
-	private static function render_variant_row( $product, $group_title ) {
+	private static function render_variant_row( $product, $reference ) {
 		$form_id = wp_unique_id( 'ek00-cart-' );
-		$reference = self::variant_reference( Evoklima_Variant_Titles::product_title( $product ), $group_title );
 		$purchasable = $product->is_purchasable() && $product->is_in_stock();
 		$can_add = $purchasable && $product->is_type( 'simple' );
 		$minimum = $product->get_min_purchase_quantity();
@@ -130,6 +145,44 @@ final class Evoklima_Storefront {
 		$prefix = preg_quote( $group_title, '~' );
 		$reference = preg_replace( '~^' . $prefix . '(?=$|[^\p{L}\p{N}])\s*(?:[.,:;–—-](?:\s+|$))*~iu', '', $title, 1 );
 		return '' === $reference ? '–' : ( $reference ?? $title );
+	}
+
+	private static function reference_sort_key( $reference ) {
+		$reference = strtr( $reference, array(
+			'⅛' => ' 1/8', '¼' => ' 1/4', '⅜' => ' 3/8', '½' => ' 1/2', '⅝' => ' 5/8', '¾' => ' 3/4', '⅞' => ' 7/8',
+		) );
+		$fraction = '(?:(\d+)[\h-]+)?(\d+)\h*[/\x5c⁄]\h*(\d+)';
+		$number = '(?:' . $fraction . '|\d+(?:[.,]\d+)?)';
+		$unit = '(?:["″”]|(?:mm|cm|m)\b)';
+		$dimension = $number . '(?:\h*' . $unit . ')?';
+
+		if ( ! preg_match( '~^\h*(?:da\h+|[Ø⌀]\h*)?(' . $dimension . '(?:\h*[x×]\h*' . $dimension . ')*)(?=$|[\s.,;:)–—-])~iu', $reference, $match ) ) {
+			return array();
+		}
+		preg_match_all( '~(?<value>' . $number . ')(?:\h*(?<unit>' . $unit . '))?~iu', $match[1], $dimensions, PREG_SET_ORDER );
+		$scales = array( '"' => 25.4, '″' => 25.4, '”' => 25.4, 'mm' => 1, 'cm' => 10, 'm' => 1000 );
+		$default_scale = null;
+		foreach ( $dimensions as $part ) {
+			$scale = $scales[ strtolower( $part['unit'] ?? '' ) ] ?? null;
+			$default_scale = $scale ?? $default_scale;
+		}
+
+		// Unitless sizes have their own order, since their scale cannot be compared to explicit units.
+		$key = array( null === $default_scale ? 1 : 2 );
+		foreach ( $dimensions as $part ) {
+			$value = $part['value'];
+			if ( preg_match( '~^' . $fraction . '$~u', $value, $fraction_parts ) ) {
+				if ( 0 === (int) $fraction_parts[3] ) {
+					return array();
+				}
+				$value = (int) $fraction_parts[1] + (int) $fraction_parts[2] / (int) $fraction_parts[3];
+			} else {
+				$value = (float) str_replace( ',', '.', $value );
+			}
+			$scale = $scales[ strtolower( $part['unit'] ?? '' ) ] ?? $default_scale ?? 1;
+			$key[] = $value * $scale;
+		}
+		return $key;
 	}
 
 	public static function enqueue_assets() {

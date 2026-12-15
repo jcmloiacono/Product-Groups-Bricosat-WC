@@ -60,9 +60,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<th scope="col"><?php esc_html_e( 'Prezzo Totale', 'bricosat-group' ); ?></th>
 		</tr></thead>
 		<tbody>
-			<?php foreach ( $rows as $row ) : ?>
-				<?php $child = wc_get_product( $row->ID ); ?>
-				<?php if ( $child ) { self::render_variant_row( $child, $group_title ); } ?>
+			<?php foreach ( $variants as $variant ) : ?>
+				<?php self::render_variant_row( $variant['product'], $variant['reference'] ); ?>
 			<?php endforeach; ?>
 		</tbody>
 	</table>
