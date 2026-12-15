@@ -116,8 +116,11 @@ final class Evoklima_Storefront {
 			}
 		}
 		usort( $variants, static function ( $left, $right ) {
-			$length = max( count( $left['sort_key'] ), count( $right['sort_key'] ) );
-			return array_pad( $right['sort_key'], $length, 0 ) <=> array_pad( $left['sort_key'], $length, 0 );
+			$left_key = $left['sort_key'];
+			$right_key = $right['sort_key'];
+			$priority = ( $right_key[0] ?? 0 ) <=> ( $left_key[0] ?? 0 );
+			$length = max( count( $left_key ), count( $right_key ) );
+			return $priority ?: array_pad( $left_key, $length, 0 ) <=> array_pad( $right_key, $length, 0 );
 		} );
 		require dirname( __DIR__ ) . '/templates/variant-table.php';
 	}
