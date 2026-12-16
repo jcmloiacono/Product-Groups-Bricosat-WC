@@ -15,11 +15,10 @@ final class Evoklima_00_Product_Groups {
 		add_filter( 'posts_clauses', array( __CLASS__, 'group_product_results' ), 100, 2 );
 		add_filter( 'woocommerce_redirect_single_search_result', array( __CLASS__, 'keep_group_search_results' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_grouped_product' ) );
-		add_filter( 'woocommerce_product_is_in_stock', array( __CLASS__, 'allow_group_stock_flag' ), 10, 2 );
-		add_filter( 'woocommerce_product_backorders_allowed', array( __CLASS__, 'allow_group_backorders' ), 10, 3 );
-		add_filter( 'woocommerce_product_backorders_require_notification', array( __CLASS__, 'allow_group_stock_flag' ), 10, 2 );
-		add_filter( 'woocommerce_is_purchasable', array( __CLASS__, 'allow_backorders' ), 10, 2 );
-		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'allow_backorder_add_to_cart' ), 10, 3 );
+		add_filter( 'woocommerce_product_is_in_stock', array( __CLASS__, 'allow_out_of_stock_purchase' ), 10, 2 );
+		add_filter( 'woocommerce_product_backorders_allowed', array( __CLASS__, 'allow_backorders' ), 10, 3 );
+		add_filter( 'woocommerce_product_backorders_require_notification', array( __CLASS__, 'notify_backorders' ), 10, 2 );
+		add_filter( 'woocommerce_get_availability', array( __CLASS__, 'show_backorder_availability' ), 10, 2 );
 	}
 
 	private static function parent_code( $sku ) {
@@ -401,33 +400,34 @@ final class Evoklima_00_Product_Groups {
 		}
 	}
 
-	private static function can_backorder_variant( $product ) {
-		return $product instanceof WC_Product
-			&& $product->is_type( 'simple' )
-			&& 'publish' === $product->get_status()
-			&& '' !== $product->get_price( 'edit' )
-			&& isset( self::catalog()['variant_ids'][ $product->get_id() ] );
-	}
-
-	public static function allow_group_stock_flag( $flag, $product ) {
-		return $flag || self::can_backorder_variant( $product );
-	}
-
-	public static function allow_group_backorders( $allowed, $product_id, $product ) {
-		return $allowed || self::can_backorder_variant( $product );
-	}
-
-	public static function allow_backorders( $purchasable, $product ) {
-		return $purchasable || ( $product && ! self::can_backorder_variant( $product ) && $product->backorders_allowed() );
-	}
-
-	public static function allow_backorder_add_to_cart( $passed, $product_id, $quantity ) {
-		$product = wc_get_product( $product_id );
-		if ( $product && ! self::can_backorder_variant( $product ) && $product->backorders_allowed() ) {
-			wc_clear_notices();
-			return true;
+	private static function can_backorder( $product ) {
+		if ( ! $product instanceof WC_Product || 'publish' !== $product->get_status() || self::is_parent( $product ) ) {
+			return false;
 		}
-		return $passed;
+
+		// WooCommerce validates the selected variation and its price separately.
+		return $product->is_type( 'variable' )
+			|| ( $product->is_type( array( 'simple', 'variation' ) ) && '' !== $product->get_price( 'edit' ) );
+	}
+
+	public static function allow_out_of_stock_purchase( $in_stock, $product ) {
+		return $in_stock || ( 'outofstock' === $product->get_stock_status() && self::can_backorder( $product ) );
+	}
+
+	public static function allow_backorders( $allowed, $product_id, $product ) {
+		return $allowed || self::can_backorder( $product );
+	}
+
+	public static function notify_backorders( $notify, $product ) {
+		return $notify || self::can_backorder( $product );
+	}
+
+	public static function show_backorder_availability( $availability, $product ) {
+		if ( 'outofstock' === $product->get_stock_status() && self::can_backorder( $product ) ) {
+			$availability['availability'] = __( 'Available on backorder', 'woocommerce' );
+			$availability['class'] = 'available-on-backorder';
+		}
+		return $availability;
 	}
 
 	public static function cart_group_id( $product_id ) {
