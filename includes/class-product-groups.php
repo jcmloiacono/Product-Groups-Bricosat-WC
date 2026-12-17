@@ -15,6 +15,11 @@ final class Evoklima_00_Product_Groups {
 		add_filter( 'posts_clauses', array( __CLASS__, 'group_product_results' ), 100, 2 );
 		add_filter( 'woocommerce_redirect_single_search_result', array( __CLASS__, 'keep_group_search_results' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_grouped_product' ) );
+		foreach ( array( 'woocommerce_product_get_', 'woocommerce_product_variation_get_' ) as $prefix ) {
+			add_filter( $prefix . 'backorders', array( __CLASS__, 'backorder_mode' ), 10, 2 );
+			add_filter( $prefix . 'stock_status', array( __CLASS__, 'orderable_stock_status' ), 10, 2 );
+		}
+		add_action( 'woocommerce_before_product_object_save', array( __CLASS__, 'persist_backorder_policy' ), 20 );
 		add_filter( 'woocommerce_product_is_in_stock', array( __CLASS__, 'allow_out_of_stock_purchase' ), 10, 2 );
 		add_filter( 'woocommerce_product_backorders_allowed', array( __CLASS__, 'allow_backorders' ), 10, 3 );
 		add_filter( 'woocommerce_product_backorders_require_notification', array( __CLASS__, 'notify_backorders' ), 10, 2 );
@@ -406,12 +411,36 @@ final class Evoklima_00_Product_Groups {
 		}
 
 		// WooCommerce validates the selected variation and its price separately.
+		$has_price = '' !== $product->get_price( 'edit' ) || '' !== $product->get_regular_price( 'edit' );
 		return $product->is_type( 'variable' )
-			|| ( $product->is_type( array( 'simple', 'variation' ) ) && '' !== $product->get_price( 'edit' ) );
+			|| ( $product->is_type( array( 'simple', 'variation' ) ) && $has_price );
+	}
+
+	public static function backorder_mode( $mode, $product ) {
+		return self::can_backorder( $product ) ? 'notify' : $mode;
+	}
+
+	public static function orderable_stock_status( $status, $product ) {
+		return 'outofstock' === $status && self::can_backorder( $product ) ? 'onbackorder' : $status;
+	}
+
+	public static function persist_backorder_policy( $product ) {
+		if ( ! self::can_backorder( $product ) ) {
+			return;
+		}
+
+		// Danea uses the WooCommerce product save API. Persist the policy during
+		// that same save, including when a previously available product runs out.
+		if ( $product->get_manage_stock( 'edit' ) ) {
+			$product->set_backorders( 'notify' );
+		}
+		if ( 'outofstock' === $product->get_stock_status( 'edit' ) ) {
+			$product->set_stock_status( 'onbackorder' );
+		}
 	}
 
 	public static function allow_out_of_stock_purchase( $in_stock, $product ) {
-		return $in_stock || ( 'outofstock' === $product->get_stock_status() && self::can_backorder( $product ) );
+		return $in_stock || ( 'outofstock' === $product->get_stock_status( 'edit' ) && self::can_backorder( $product ) );
 	}
 
 	public static function allow_backorders( $allowed, $product_id, $product ) {
@@ -423,7 +452,7 @@ final class Evoklima_00_Product_Groups {
 	}
 
 	public static function show_backorder_availability( $availability, $product ) {
-		if ( 'outofstock' === $product->get_stock_status() && self::can_backorder( $product ) ) {
+		if ( 'outofstock' === $product->get_stock_status( 'edit' ) && self::can_backorder( $product ) ) {
 			$availability['availability'] = __( 'Available on backorder', 'woocommerce' );
 			$availability['class'] = 'available-on-backorder';
 		}
