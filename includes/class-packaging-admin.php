@@ -113,13 +113,24 @@ final class Evoklima_Packaging_Admin {
 			'description' => $description,
 			$price_key => wc_format_decimal( $price, wc_get_price_decimals() ),
 		);
+		if ( $is_box ) {
+			$fixed = $row['fixed_quantity'] ?? false;
+			$fixed = is_string( $fixed ) ? strtolower( remove_accents( trim( $fixed ) ) ) : $fixed;
+			$fixed = filter_var( 'si' === $fixed ? '1' : $fixed, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+			if ( null === $fixed ) {
+				return new WP_Error( 'ek00_invalid_fixed_quantity', __( 'Per la quantità fissa usa 1 (sì) oppure 0 (no).', 'bricosat-group' ) );
+			}
+			if ( $fixed ) {
+				$entry['fixed_quantity'] = true;
+			}
+		}
 		$capacity_input = $row['capacity'] ?? '';
 		$capacity_input = is_string( $capacity_input ) ? trim( $capacity_input ) : $capacity_input;
 		if ( $is_box || '' !== $capacity_input ) {
 			$capacity = filter_var( $capacity_input, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 			if ( false === $capacity ) {
 				$message = $is_box
-					? __( 'Il massimo di prodotti per box deve essere un numero intero positivo.', 'bricosat-group' )
+					? __( 'La quantità di prodotti per box deve essere un numero intero positivo.', 'bricosat-group' )
 					: __( 'Il massimo di prodotti per confezione deve essere un numero intero positivo. Lascia il campo vuoto per non impostare un limite.', 'bricosat-group' );
 				return new WP_Error( 'ek00_invalid_capacity', $message );
 			}

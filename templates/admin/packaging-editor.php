@@ -20,7 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<input type="text" id="ek00-packaging-description" name="description" pattern=".*\S.*" required>
 	</p>
 	<p>
-		<label for="ek00-packaging-capacity"><?php echo esc_html( $capacity_label ); ?></label>
+		<?php if ( $is_box ) : ?>
+			<label class="ek00-fixed-quantity-toggle">
+				<input type="checkbox" name="fixed_quantity" value="1">
+				<?php esc_html_e( 'Qta Fissa', 'bricosat-group' ); ?>
+			</label>
+		<?php endif; ?>
+		<label for="ek00-packaging-capacity"<?php if ( $is_box ) : ?> data-max-label="<?php echo esc_attr( $capacity_label ); ?>" data-fixed-label="<?php esc_attr_e( 'Qtà fissa per box', 'bricosat-group' ); ?>"<?php endif; ?>><?php echo esc_html( $capacity_label ); ?></label>
 		<input type="text" id="ek00-packaging-capacity" name="capacity" inputmode="numeric" pattern="[1-9][0-9]*"<?php if ( $is_box ) : ?> required<?php else : ?> aria-describedby="ek00-packaging-capacity-help"<?php endif; ?>>
 		<?php if ( ! $is_box ) : ?>
 			<span id="ek00-packaging-capacity-help" class="description"><?php esc_html_e( 'Lascia vuoto per non impostare un limite per confezione.', 'bricosat-group' ); ?></span>
