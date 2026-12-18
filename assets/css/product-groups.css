@@ -466,6 +466,19 @@
 	text-align: center;
 }
 
+.ek00-packing-input[readonly] {
+	background: #eef4fa;
+	color: #254766;
+	font-weight: 600;
+	cursor: default;
+	appearance: textfield;
+}
+
+.ek00-packing-input[readonly]::-webkit-inner-spin-button,
+.ek00-packing-input[readonly]::-webkit-outer-spin-button {
+	appearance: none;
+}
+
 .ek00-total-quantity {
 	display: flex;
 	align-items: center;

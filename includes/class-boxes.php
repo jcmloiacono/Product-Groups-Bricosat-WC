@@ -18,6 +18,15 @@ final class Bricosat_Boxes {
 		return Evoklima_Packaging::catalog_options_for( $product, self::OPTION, 'meta_easyfatt_libero_2' );
 	}
 
+	public static function requires_box( array $options ) {
+		foreach ( $options as $box ) {
+			if ( empty( $box['fixed_quantity'] ) ) {
+				return false;
+			}
+		}
+		return ! empty( $options );
+	}
+
 	public static function init() {
 		add_filter( 'woocommerce_store_api_product_quantity_multiple_of', array( __CLASS__, 'quantity_step' ), 10, 3 );
 		add_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( __CLASS__, 'validate_store_quantity' ), 10, 4 );
@@ -53,13 +62,21 @@ final class Bricosat_Boxes {
 				return self::capacity_error();
 			}
 			$box_units = $packs * $pack_size;
+			if ( ! empty( $box['fixed_quantity'] ) && $box_units !== (int) $box['capacity'] ) {
+				return self::fixed_quantity_error( $box );
+			}
 			$pieces = self::positive_int( $quantity );
 			if ( ! $pieces || 0 !== $pieces % $box_units || $count !== intdiv( $pieces, $box_units ) ) {
 				return self::quantity_error();
 			}
 			$configuration += array( self::FIELD => $code, self::BOX_UNITS => $box_units );
-		} elseif ( $configuration && ! self::has_complete_groups( $quantity, $pack_size ) ) {
-			return self::quantity_error();
+		} else {
+			if ( self::requires_box( self::options_for( $product ) ) ) {
+				return self::box_required_error();
+			}
+			if ( $configuration && ! self::has_complete_groups( $quantity, $pack_size ) ) {
+				return self::quantity_error();
+			}
 		}
 		return $configuration;
 	}
@@ -89,8 +106,17 @@ final class Bricosat_Boxes {
 		return new WP_Error( 'ek00_box_capacity', __( 'La configurazione supera la capacità del box. Controlla i pezzi per confezione e le confezioni per box.', 'bricosat-group' ) );
 	}
 
+	private static function fixed_quantity_error( array $box ) {
+		/* translators: 1: box code, 2: fixed number of pieces per box. */
+		return new WP_Error( 'ek00_box_fixed_quantity', sprintf( __( 'Il box %1$s deve contenere esattamente %2$d pezzi.', 'bricosat-group' ), $box['code'], $box['capacity'] ) );
+	}
+
 	private static function box_error() {
 		return new WP_Error( 'ek00_box_unavailable', __( 'Il box selezionato non è disponibile per questo prodotto.', 'bricosat-group' ) );
+	}
+
+	private static function box_required_error() {
+		return new WP_Error( 'ek00_box_required', __( 'Questo prodotto è venduto in box a quantità fissa. Seleziona un box disponibile.', 'bricosat-group' ) );
 	}
 
 	private static function quantity_error() {
@@ -143,12 +169,17 @@ final class Bricosat_Boxes {
 			if ( ! $box ) {
 				return self::box_error();
 			}
+			if ( ! empty( $box['fixed_quantity'] ) && (int) $box_units !== (int) $box['capacity'] ) {
+				return self::fixed_quantity_error( $box );
+			}
 			if ( ! $box_units || $box_units > $box['capacity'] || 0 !== $box_units % $pack_size ) {
 				return self::capacity_error();
 			}
+		} elseif ( self::requires_box( self::options_for( $item['data'] ) ) ) {
+			return self::box_required_error();
 		}
 		$step = $box_units ?: $pack_size;
-		return $step > 1 && ! self::has_complete_groups( $quantity, $step ) ? self::quantity_error() : true;
+		return ( $box_units || $step > 1 ) && ! self::has_complete_groups( $quantity, $step ) ? self::quantity_error() : true;
 	}
 
 	public static function quantity_step( $default, $product, $item ) {
