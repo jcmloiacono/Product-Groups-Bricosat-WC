@@ -16,11 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<td data-packaging-label="code"><?php echo esc_html( $row['code'] ?? '' ); ?></td>
 	<td data-packaging-label="size"><?php echo esc_html( $row['size'] ?? '' ); ?></td>
 	<td data-packaging-label="description"><?php echo esc_html( $row['description'] ?? '' ); ?></td>
-	<td data-packaging-label="capacity"><?php echo esc_html( $row['capacity'] ?? '' ); ?></td>
+	<td>
+		<span data-packaging-label="capacity"><?php echo esc_html( $row['capacity'] ?? '' ); ?></span>
+		<?php if ( $is_box ) : ?>
+			<span class="description" data-box-rule data-max-label="<?php esc_attr_e( 'Max', 'bricosat-group' ); ?>" data-fixed-label="<?php esc_attr_e( 'Fissa', 'bricosat-group' ); ?>"><?php echo esc_html( ! empty( $row['fixed_quantity'] ) ? __( 'Fissa', 'bricosat-group' ) : __( 'Max', 'bricosat-group' ) ); ?></span>
+		<?php endif; ?>
+	</td>
 	<td data-packaging-label="<?php echo esc_attr( $price_key ); ?>"><?php echo esc_html( $price ); ?></td>
 	<td class="ek00-packaging-actions">
 		<?php
 		$fields = array( 'code' => $row['code'] ?? '', 'size' => $row['size'] ?? '', 'description' => $row['description'] ?? '', 'capacity' => $row['capacity'] ?? '', $price_key => $price, 'image_id' => $image_id ?: '' );
+		if ( $is_box ) {
+			$fields['fixed_quantity'] = empty( $row['fixed_quantity'] ) ? '0' : '1';
+		}
 		?>
 		<?php foreach ( $fields as $field => $value ) : ?>
 			<input type="hidden" value="<?php echo esc_attr( $value ); ?>" data-packaging-value="<?php echo esc_attr( $field ); ?>">

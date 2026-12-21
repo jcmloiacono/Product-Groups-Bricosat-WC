@@ -53,6 +53,9 @@ final class Bricosat_Boxes {
 				return self::capacity_error();
 			}
 			$box_units = $packs * $pack_size;
+			if ( ! empty( $box['fixed_quantity'] ) && $box_units !== (int) $box['capacity'] ) {
+				return self::fixed_quantity_error( $box );
+			}
 			$pieces = self::positive_int( $quantity );
 			if ( ! $pieces || 0 !== $pieces % $box_units || $count !== intdiv( $pieces, $box_units ) ) {
 				return self::quantity_error();
@@ -87,6 +90,11 @@ final class Bricosat_Boxes {
 
 	private static function capacity_error() {
 		return new WP_Error( 'ek00_box_capacity', __( 'La configurazione supera la capacità del box. Controlla i pezzi per confezione e le confezioni per box.', 'bricosat-group' ) );
+	}
+
+	private static function fixed_quantity_error( array $box ) {
+		/* translators: 1: box code, 2: fixed number of pieces per box. */
+		return new WP_Error( 'ek00_box_fixed_quantity', sprintf( __( 'Il box %1$s deve contenere esattamente %2$d pezzi.', 'bricosat-group' ), $box['code'], $box['capacity'] ) );
 	}
 
 	private static function box_error() {
@@ -143,12 +151,15 @@ final class Bricosat_Boxes {
 			if ( ! $box ) {
 				return self::box_error();
 			}
+			if ( ! empty( $box['fixed_quantity'] ) && (int) $box_units !== (int) $box['capacity'] ) {
+				return self::fixed_quantity_error( $box );
+			}
 			if ( ! $box_units || $box_units > $box['capacity'] || 0 !== $box_units % $pack_size ) {
 				return self::capacity_error();
 			}
 		}
 		$step = $box_units ?: $pack_size;
-		return $step > 1 && ! self::has_complete_groups( $quantity, $step ) ? self::quantity_error() : true;
+		return ( $box_units || $step > 1 ) && ! self::has_complete_groups( $quantity, $step ) ? self::quantity_error() : true;
 	}
 
 	public static function quantity_step( $default, $product, $item ) {

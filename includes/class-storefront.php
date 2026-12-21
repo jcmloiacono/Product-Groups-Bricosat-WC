@@ -217,6 +217,8 @@ final class Evoklima_Storefront {
 					'cartUpdateError'  => __( 'Impossibile aggiornare il carrello. Riprova.', 'bricosat-group' ),
 					/* translators: 1: pieces in each box, 2: maximum pieces in each box. */
 					'boxCapacity'      => __( '%1$s/%2$s pz per box', 'bricosat-group' ),
+					'boxFixedQuantity' => __( '%s pz per box · Qtà fissa', 'bricosat-group' ),
+					'boxFixedPackSize' => __( 'La quantità fissa del box deve essere divisibile per i pezzi per confezione.', 'bricosat-group' ),
 					'boxTooSmall'      => __( 'La confezione non entra nel box selezionato.', 'bricosat-group' ),
 					'boxTooFull'       => __( 'Riduci le confezioni o i pezzi per box.', 'bricosat-group' ),
 					'packingQuantity'  => __( 'Controlla la quantità totale e i pezzi per confezione.', 'bricosat-group' ),

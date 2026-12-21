@@ -294,8 +294,11 @@
 		const hasPackaging = Boolean(packaging?.value);
 		const packCapacity = Number(packaging?.dataset.capacity ?? 0);
 		const hasBox = Boolean(box?.value);
+		const capacity = Number(box?.selectedOptions[0]?.dataset.capacity ?? 0);
+		const fixedBox = hasBox && box.selectedOptions[0].dataset.fixedQuantity === '1';
 		const minimum = Number(row.dataset.minQuantity);
 		const maximum = Number(row.dataset.maxQuantity);
+		if (fixedBox && hasPackaging && changedField === box && capacity % units.valueAsNumber !== 0) units.value = 1;
 		const packSize = hasPackaging ? units.valueAsNumber : 1;
 		let error = '';
 		let capacityInfo = '';
@@ -314,6 +317,8 @@
 			packField.hidden = !hasBox;
 			boxCount.closest('label').hidden = !hasBox;
 			packs.disabled = boxCount.disabled = !hasBox;
+			if (packs.readOnly && !fixedBox) packs.value = 1;
+			packs.readOnly = fixedBox;
 			const label = packField.querySelector('[data-pack-label]');
 			label.textContent = hasPackaging ? label.dataset.packLabel : label.dataset.pieceLabel;
 			label.classList.toggle('screen-reader-text', hasPackaging && row.matches('.ek00-variant-row'));
@@ -325,17 +330,20 @@
 		if (!hasBox && quantity.readOnly) quantity.value = row.dataset.looseQuantity ?? minimum;
 		quantity.readOnly = hasBox;
 		if (!error && hasBox) {
-			const capacity = Number(box.selectedOptions[0].dataset.capacity);
 			const maxPacks = packSize > 0 ? Math.floor(capacity / packSize) : 0;
 			packs.max = maxPacks;
+			if (fixedBox) packs.value = capacity % packSize === 0 ? capacity / packSize : '';
 			const boxUnits = packs.valueAsNumber * packSize;
 			const totalUnits = boxUnits * boxCount.valueAsNumber;
 			quantity.value = Number.isSafeInteger(totalUnits) ? totalUnits : '';
 
 			if (maxPacks < 1) error = ek00VariantTable.boxTooSmall;
+			else if (fixedBox && capacity % packSize !== 0) error = ek00VariantTable.boxFixedPackSize;
 			else if (packs.valueAsNumber > maxPacks) error = ek00VariantTable.boxTooFull;
 			else if (!packs.checkValidity() || !boxCount.checkValidity() || !Number.isSafeInteger(totalUnits) || totalUnits < minimum || (maximum > 0 && totalUnits > maximum)) error = ek00VariantTable.packingQuantity;
-			else capacityInfo = ek00VariantTable.boxCapacity.replace('%1$s', boxUnits).replace('%2$s', capacity);
+			else capacityInfo = fixedBox
+				? ek00VariantTable.boxFixedQuantity.replace('%s', boxUnits)
+				: ek00VariantTable.boxCapacity.replace('%1$s', boxUnits).replace('%2$s', capacity);
 		} else if (!error) {
 			const minPacked = Math.ceil(minimum / packSize) * packSize;
 			quantity.min = minPacked;

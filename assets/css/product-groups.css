@@ -221,7 +221,7 @@
 
 .ek00-scroll table {
 	width: 100%;
-	min-width: 850px;
+	min-width: 960px;
 	margin: 0;
 	border-collapse: collapse;
 	font-size: 12px;
@@ -233,11 +233,11 @@
 }
 
 .ek00-col-reference {
-	width: 68px;
+	width: 185px;
 }
 
 .ek00-col-packaging {
-	width: 17%;
+	width: 152px;
 }
 
 .ek00-col-pack-size {
@@ -245,7 +245,7 @@
 }
 
 .ek00-col-box {
-	width: 19%;
+	width: 13%;
 }
 
 .ek00-col-packs-per-box {
@@ -288,6 +288,7 @@
 }
 
 .ek00-scroll .ek00-description {
+	white-space: normal;
 	overflow-wrap: anywhere;
 	text-align: left;
 }
@@ -332,6 +333,15 @@
 .ek00-confezione-layout .ek00-confezione-trigger {
 	border: 1px solid #d5dee8;
 	border-radius: 5px;
+}
+
+.ek00-variants-table .ek00-confezione-trigger {
+	gap: 6px;
+	padding-inline: 8px;
+}
+
+.ek00-variants-table .ek00-confezione-layout select:has(option[value=""]:checked) + .ek00-confezione-trigger > span {
+	white-space: nowrap;
 }
 
 .ek00-confezione-trigger::after {
@@ -464,6 +474,19 @@
 	height: 32px;
 	padding: 0 6px;
 	text-align: center;
+}
+
+.ek00-packing-input[readonly] {
+	background: #eef4fa;
+	color: #254766;
+	font-weight: 600;
+	cursor: default;
+	appearance: textfield;
+}
+
+.ek00-packing-input[readonly]::-webkit-inner-spin-button,
+.ek00-packing-input[readonly]::-webkit-outer-spin-button {
+	appearance: none;
 }
 
 .ek00-total-quantity {

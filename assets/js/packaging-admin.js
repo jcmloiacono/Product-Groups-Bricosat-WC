@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	const heading = editor.querySelector('h2');
 	const fields = editor.querySelectorAll('input[name]');
 	const code = editor.elements.namedItem('code');
+	const fixedQuantity = editor.elements.namedItem('fixed_quantity');
+	const capacityLabel = editor.querySelector('label[for="ek00-packaging-capacity"]');
 	const imageField = editor.elements.namedItem('image_id');
 	const preview = editor.querySelector('.ek00-packaging-image-preview');
 	const selectImage = editor.querySelector('[data-select-packaging-image]');
@@ -60,14 +62,24 @@ document.addEventListener('DOMContentLoaded', () => {
 		catalog.elements.namedItem('rows').value = JSON.stringify(values);
 	});
 
+	function syncCapacityLabel() {
+		if (!fixedQuantity) return;
+		capacityLabel.textContent = fixedQuantity.checked ? capacityLabel.dataset.fixedLabel : capacityLabel.dataset.maxLabel;
+	}
+
+	fixedQuantity?.addEventListener('change', syncCapacityLabel);
+
 	function openEditor(row, trigger) {
 		editingRow = row;
 		returnFocus = trigger;
 		heading.textContent = row ? heading.dataset.editTitle : heading.dataset.addTitle;
 		code.setCustomValidity('');
 		for (const field of fields) {
-			field.value = row ? rowField(row, field.name).value : '';
+			const value = row ? rowField(row, field.name).value : '';
+			if (field.type === 'checkbox') field.checked = value === '1';
+			else field.value = value;
 		}
+		syncCapacityLabel();
 		const image = row?.querySelector('.ek00-packaging-image-preview img');
 		preview.replaceChildren();
 		if (image) preview.append(image.cloneNode(true));
@@ -159,11 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		for (const field of fields) {
-			rowField(row, field.name).value = field.value.trim();
+			rowField(row, field.name).value = field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value.trim();
 		}
 		for (const label of row.querySelectorAll('[data-packaging-label]')) {
 			label.textContent = rowField(row, label.dataset.packagingLabel).value;
 		}
+		const boxRule = row.querySelector('[data-box-rule]');
+		if (boxRule) boxRule.textContent = fixedQuantity.checked ? boxRule.dataset.fixedLabel : boxRule.dataset.maxLabel;
 		row.querySelector('[data-select-packaging]').setAttribute('aria-label', selectAll.dataset.rowLabel.replace('%s', code.value));
 		const image = preview.querySelector('img');
 		const rowPreview = row.querySelector('.ek00-packaging-image-preview');

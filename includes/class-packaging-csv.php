@@ -12,6 +12,7 @@ final class Bricosat_Packaging_Csv {
 		'misura' => 'size',
 		'supplemento' => 'surcharge',
 		'capacita' => 'capacity',
+		'qta_fissa' => 'fixed_quantity',
 		'prezzo' => 'price',
 		'immagine_id' => 'image_id',
 	);
@@ -22,7 +23,7 @@ final class Bricosat_Packaging_Csv {
 		}
 		$start = ftell( $stream );
 		$required = $is_box ? array( 'code', 'description', 'capacity', 'price' ) : array( 'code', 'description', 'surcharge' );
-		$allowed = array_merge( $required, array( 'size', 'image_id' ), $is_box ? array() : array( 'capacity' ) );
+		$allowed = array_merge( $required, array( 'size', 'image_id' ), $is_box ? array( 'fixed_quantity' ) : array( 'capacity' ) );
 		foreach ( array( ';', ',', "\t" ) as $delimiter ) {
 			fseek( $stream, $start );
 			$headers = fgetcsv( $stream, 0, $delimiter, '"', '' );
