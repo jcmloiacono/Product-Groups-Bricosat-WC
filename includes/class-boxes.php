@@ -18,15 +18,6 @@ final class Bricosat_Boxes {
 		return Evoklima_Packaging::catalog_options_for( $product, self::OPTION, 'meta_easyfatt_libero_2' );
 	}
 
-	public static function requires_box( array $options ) {
-		foreach ( $options as $box ) {
-			if ( empty( $box['fixed_quantity'] ) ) {
-				return false;
-			}
-		}
-		return ! empty( $options );
-	}
-
 	public static function init() {
 		add_filter( 'woocommerce_store_api_product_quantity_multiple_of', array( __CLASS__, 'quantity_step' ), 10, 3 );
 		add_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( __CLASS__, 'validate_store_quantity' ), 10, 4 );
@@ -70,13 +61,8 @@ final class Bricosat_Boxes {
 				return self::quantity_error();
 			}
 			$configuration += array( self::FIELD => $code, self::BOX_UNITS => $box_units );
-		} else {
-			if ( self::requires_box( self::options_for( $product ) ) ) {
-				return self::box_required_error();
-			}
-			if ( $configuration && ! self::has_complete_groups( $quantity, $pack_size ) ) {
-				return self::quantity_error();
-			}
+		} elseif ( $configuration && ! self::has_complete_groups( $quantity, $pack_size ) ) {
+			return self::quantity_error();
 		}
 		return $configuration;
 	}
@@ -113,10 +99,6 @@ final class Bricosat_Boxes {
 
 	private static function box_error() {
 		return new WP_Error( 'ek00_box_unavailable', __( 'Il box selezionato non è disponibile per questo prodotto.', 'bricosat-group' ) );
-	}
-
-	private static function box_required_error() {
-		return new WP_Error( 'ek00_box_required', __( 'Questo prodotto è venduto in box a quantità fissa. Seleziona un box disponibile.', 'bricosat-group' ) );
 	}
 
 	private static function quantity_error() {
@@ -175,8 +157,6 @@ final class Bricosat_Boxes {
 			if ( ! $box_units || $box_units > $box['capacity'] || 0 !== $box_units % $pack_size ) {
 				return self::capacity_error();
 			}
-		} elseif ( self::requires_box( self::options_for( $item['data'] ) ) ) {
-			return self::box_required_error();
 		}
 		$step = $box_units ?: $pack_size;
 		return ( $box_units || $step > 1 ) && ! self::has_complete_groups( $quantity, $step ) ? self::quantity_error() : true;

@@ -9,9 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php $box_id = $form_id ? $form_id . '-box' : $box_id; ?>
 	<div class="ek00-confezione-layout ek00-box-picker">
 		<select name="<?php echo esc_attr( Bricosat_Boxes::FIELD ); ?>" id="<?php echo esc_attr( $box_id ); ?>"<?php if ( $form_id ) : ?> form="<?php echo esc_attr( $form_id ); ?>"<?php endif; ?> aria-label="<?php esc_attr_e( 'Box', 'bricosat-group' ); ?>" aria-describedby="<?php echo esc_attr( $box_id . '-description' ); ?>">
-			<?php if ( ! Bricosat_Boxes::requires_box( $box_options ) ) : ?>
-				<option value=""><?php esc_html_e( 'Senza box', 'bricosat-group' ); ?></option>
-			<?php endif; ?>
+			<option value=""><?php esc_html_e( 'Senza box', 'bricosat-group' ); ?></option>
 			<?php foreach ( $box_options as $box ) : ?>
 				<?php
 				$size = $box['size'] ?? '';
