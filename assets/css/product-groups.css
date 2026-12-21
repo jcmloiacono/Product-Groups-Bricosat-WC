@@ -221,7 +221,7 @@
 
 .ek00-scroll table {
 	width: 100%;
-	min-width: 850px;
+	min-width: 920px;
 	margin: 0;
 	border-collapse: collapse;
 	font-size: 12px;
@@ -233,11 +233,11 @@
 }
 
 .ek00-col-reference {
-	width: 68px;
+	width: 140px;
 }
 
 .ek00-col-packaging {
-	width: 17%;
+	width: 15%;
 }
 
 .ek00-col-pack-size {
@@ -245,7 +245,7 @@
 }
 
 .ek00-col-box {
-	width: 19%;
+	width: 15%;
 }
 
 .ek00-col-packs-per-box {
@@ -288,6 +288,7 @@
 }
 
 .ek00-scroll .ek00-description {
+	white-space: normal;
 	overflow-wrap: anywhere;
 	text-align: left;
 }
