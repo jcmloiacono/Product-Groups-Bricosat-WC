@@ -221,7 +221,7 @@
 
 .ek00-scroll table {
 	width: 100%;
-	min-width: 920px;
+	min-width: 960px;
 	margin: 0;
 	border-collapse: collapse;
 	font-size: 12px;
@@ -237,7 +237,7 @@
 }
 
 .ek00-col-packaging {
-	width: 13%;
+	width: 152px;
 }
 
 .ek00-col-pack-size {
@@ -333,6 +333,15 @@
 .ek00-confezione-layout .ek00-confezione-trigger {
 	border: 1px solid #d5dee8;
 	border-radius: 5px;
+}
+
+.ek00-variants-table .ek00-confezione-trigger {
+	gap: 6px;
+	padding-inline: 8px;
+}
+
+.ek00-variants-table .ek00-confezione-layout select:has(option[value=""]:checked) + .ek00-confezione-trigger > span {
+	white-space: nowrap;
 }
 
 .ek00-confezione-trigger::after {
