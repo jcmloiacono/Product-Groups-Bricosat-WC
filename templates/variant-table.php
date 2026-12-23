@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<p class="ek00-cart-summary-feedback" role="status" hidden></p>
 </section>
 <div class="ek00-scroll" tabindex="0" role="region" aria-label="Varianti">
-	<table class="ek00-variants-table">
+	<table role="table" class="ek00-variants-table">
 		<colgroup>
 			<col class="ek00-col-sku">
 			<col class="ek00-col-reference">
@@ -49,17 +49,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<col class="ek00-col-box-quantity">
 			<col>
 		</colgroup>
-		<thead><tr>
-			<th scope="col"><?php esc_html_e( 'Cod', 'bricosat-group' ); ?></th>
-			<th scope="col" class="ek00-description"><?php esc_html_e( 'Ref', 'bricosat-group' ); ?></th>
-			<th scope="col" title="<?php esc_attr_e( 'Confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf.', 'bricosat-group' ); ?></th>
-			<th scope="col" title="<?php esc_attr_e( 'Pezzi per confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'P.P Conf.', 'bricosat-group' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'Box', 'bricosat-group' ); ?></th>
-			<th scope="col" title="<?php esc_attr_e( 'Confezioni per box', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf. per box', 'bricosat-group' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'Qta. Box', 'bricosat-group' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'Prezzo Totale', 'bricosat-group' ); ?></th>
+		<thead role="rowgroup"><tr role="row">
+			<th scope="col" role="columnheader"><?php esc_html_e( 'Cod', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader" class="ek00-description"><?php esc_html_e( 'Ref', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader" title="<?php esc_attr_e( 'Confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf.', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader" title="<?php esc_attr_e( 'Pezzi per confezione', 'bricosat-group' ); ?>"><?php esc_html_e( 'P.P Conf.', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader"><?php esc_html_e( 'Box', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader" title="<?php esc_attr_e( 'Confezioni per box', 'bricosat-group' ); ?>"><?php esc_html_e( 'Conf. per box', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader"><?php esc_html_e( 'Qta. Box', 'bricosat-group' ); ?></th>
+			<th scope="col" role="columnheader"><?php esc_html_e( 'Prezzo Totale', 'bricosat-group' ); ?></th>
 		</tr></thead>
-		<tbody>
+		<tbody role="rowgroup">
 			<?php foreach ( $variants as $variant ) : ?>
 				<?php self::render_variant_row( $variant['product'], $variant['reference'] ); ?>
 			<?php endforeach; ?>

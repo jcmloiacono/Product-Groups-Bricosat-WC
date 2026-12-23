@@ -5,10 +5,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<tr class="ek00-variant-row" data-min-quantity="<?php echo esc_attr( $minimum ); ?>" data-max-quantity="<?php echo esc_attr( $maximum ); ?>">
-	<th scope="row" class="ek00-sku"><?php echo esc_html( $product->get_sku() ); ?></th>
-	<td class="ek00-description"><?php echo esc_html( $reference ); ?></td>
-	<td class="ek00-confezione">
+<tr role="row" class="ek00-variant-row" data-min-quantity="<?php echo esc_attr( $minimum ); ?>" data-max-quantity="<?php echo esc_attr( $maximum ); ?>">
+	<th scope="row" role="rowheader" class="ek00-sku" data-label="<?php esc_attr_e( 'Cod', 'bricosat-group' ); ?>"><?php echo esc_html( $product->get_sku() ); ?></th>
+	<td role="cell" class="ek00-description" data-label="<?php esc_attr_e( 'Ref', 'bricosat-group' ); ?>"><?php echo esc_html( $reference ); ?></td>
+	<td role="cell" class="ek00-confezione" data-label="<?php esc_attr_e( 'Confezione', 'bricosat-group' ); ?>">
 		<?php if ( $options ) : ?>
 			<?php $selector_id = $form_id . '-confezione'; ?>
 			<div class="ek00-confezione-layout">
@@ -19,26 +19,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<span class="ek00-packing-placeholder" aria-label="Nessuna confezione">–</span>
 		<?php endif; ?>
 	</td>
-	<td class="ek00-packing-field">
+	<td role="cell" class="ek00-packing-field">
 		<?php if ( $options ) { require __DIR__ . '/pack-size.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
-	<td class="ek00-variant-box">
+	<td role="cell" class="ek00-variant-box" data-label="<?php esc_attr_e( 'Box', 'bricosat-group' ); ?>">
 		<?php if ( $box_options ) : ?>
 			<?php require __DIR__ . '/box-controls.php'; ?>
 		<?php else : ?>
 			<span class="ek00-packing-placeholder" aria-label="<?php esc_attr_e( 'Nessun box', 'bricosat-group' ); ?>">–</span>
 		<?php endif; ?>
 	</td>
-	<td class="ek00-packing-field">
+	<td role="cell" class="ek00-packing-field">
 		<?php if ( $box_options ) { require __DIR__ . '/packs-per-box.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
-	<td class="ek00-packing-field">
+	<td role="cell" class="ek00-packing-field">
 		<?php if ( $box_options ) { require __DIR__ . '/box-quantity.php'; } ?>
 		<span class="ek00-packing-placeholder">–</span>
 	</td>
-	<td class="ek00-variant-total">
+	<td role="cell" class="ek00-variant-total">
 		<?php if ( $can_add && ! $product->is_sold_individually() ) : ?>
 			<div class="ek00-total-quantity">
 				<label for="<?php echo esc_attr( $form_id . '-quantity' ); ?>"><?php esc_html_e( 'Qtà pezzi', 'bricosat-group' ); ?></label>
