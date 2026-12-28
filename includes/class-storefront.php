@@ -109,10 +109,11 @@ final class Evoklima_Storefront {
 			if ( $product ) {
 				$reference = self::variant_reference( Evoklima_Variant_Titles::product_title( $product ), $group_title );
 				$variants[] = array(
-					'product'   => $product,
-					'reference' => $reference,
-					'is_promo'  => str_ends_with( strtoupper( trim( $product->get_sku() ) ), 'P' ),
-					'sort_key'  => self::reference_sort_key( $reference ),
+					'product'       => $product,
+					'reference'     => $reference,
+					'is_promo'      => str_ends_with( strtoupper( trim( $product->get_sku() ) ), 'P' ),
+					'supplier_code' => self::supplier_sort_code( $product ),
+					'sort_key'      => self::reference_sort_key( $reference ),
 				);
 			}
 		}
@@ -121,6 +122,15 @@ final class Evoklima_Storefront {
 			if ( 0 !== $promo_priority ) {
 				return $promo_priority;
 			}
+			$left_code = $left['supplier_code'];
+			$right_code = $right['supplier_code'];
+			$code_order = ( '' === $left_code ) <=> ( '' === $right_code );
+			$code_order = $code_order ?: strnatcasecmp( $left_code, $right_code );
+			if ( 0 !== $code_order ) {
+				return $code_order;
+			}
+
+			// Preserve the existing size order for duplicate or missing supplier product codes.
 			$left_key = $left['sort_key'];
 			$right_key = $right['sort_key'];
 			$priority = ( $right_key[0] ?? 0 ) <=> ( $left_key[0] ?? 0 );
@@ -153,6 +163,15 @@ final class Evoklima_Storefront {
 		$prefix = preg_quote( $group_title, '~' );
 		$reference = preg_replace( '~^' . $prefix . '(?=$|[^\p{L}\p{N}])\s*(?:[.,:;–—-](?:\s+|$))*~iu', '', $title, 1 );
 		return '' === $reference ? '–' : ( $reference ?? $title );
+	}
+
+	private static function supplier_sort_code( $product ): string {
+		$code = trim( (string) $product->get_meta( 'meta_product_supplierproductcode' ) );
+		if ( 0 === strcasecmp( $code, 'NO' ) ) {
+			return '';
+		}
+		// Compare padded numeric parts by value even inside alphanumeric codes.
+		return preg_replace( '/(?<![0-9])0+(?=[0-9])/', '', $code );
 	}
 
 	private static function reference_sort_key( $reference ) {
