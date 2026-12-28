@@ -149,9 +149,15 @@ final class Evoklima_Packaging {
 		) ) );
 		if ( '' === $code ) {
 			unset( $item[ self::FIELD ], $cart_item_data[ self::FIELD ] );
-			unset( $item[ Bricosat_Boxes::PACK_SIZE ], $cart_item_data[ Bricosat_Boxes::PACK_SIZE ] );
 		} else {
 			$item[ self::FIELD ] = $cart_item_data[ self::FIELD ] = $code;
+		}
+		$selected = $options[ $code ] ?? null;
+		$pack_size = ! empty( $selected['fixed_quantity'] ) ? (int) $selected['capacity'] : ( $item[ Bricosat_Boxes::PACK_SIZE ] ?? 1 );
+		if ( '' === $code || $pack_size <= 1 ) {
+			unset( $item[ Bricosat_Boxes::PACK_SIZE ], $cart_item_data[ Bricosat_Boxes::PACK_SIZE ] );
+		} else {
+			$item[ Bricosat_Boxes::PACK_SIZE ] = $cart_item_data[ Bricosat_Boxes::PACK_SIZE ] = $pack_size;
 		}
 		$new_key = $cart->generate_cart_id( $item['product_id'], $item['variation_id'], $item['variation'], Bricosat_Boxes::cart_identity( $cart_item_data ) );
 		$destination = $new_key !== $key ? ( $items[ $new_key ] ?? null ) : null;
@@ -225,7 +231,11 @@ final class Evoklima_Packaging {
 
 	public static function selector_label( $option ) {
 		$surcharge = html_entity_decode( wp_strip_all_tags( wc_price( $option['surcharge'], array( 'in_span' => false ) ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		return self::label( $option ) . ' (+' . $surcharge . '/cad.)';
+		if ( ! empty( $option['fixed_quantity'] ) ) {
+			/* translators: 1: packaging name, 2: fixed pack size, 3: surcharge per pack. */
+			return sprintf( __( '%1$s · %2$d pz fissi (+%3$s/conf.)', 'bricosat-group' ), self::label( $option ), $option['capacity'], $surcharge );
+		}
+		return self::label( $option ) . ' (+' . $surcharge . '/conf.)';
 	}
 
 	public static function cart_selector_options( $item ) {

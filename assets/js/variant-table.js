@@ -290,28 +290,35 @@
 		if (!status) return true;
 
 		const { quantity, ek00_box_code: box, ek00_pack_size: units, ek00_packs_per_box: packs, ek00_box_count: boxCount } = form.elements;
-		const packaging = form.elements.ek00_packaging_code?.selectedOptions[0];
+		const packagingSelect = form.elements.ek00_packaging_code;
+		const packaging = packagingSelect?.selectedOptions[0];
 		const hasPackaging = Boolean(packaging?.value);
 		const packCapacity = Number(packaging?.dataset.capacity ?? 0);
+		const fixedPack = hasPackaging && packaging.dataset.fixedQuantity === '1';
 		const hasBox = Boolean(box?.value);
 		const capacity = Number(box?.selectedOptions[0]?.dataset.capacity ?? 0);
 		const fixedBox = hasBox && box.selectedOptions[0].dataset.fixedQuantity === '1';
 		const minimum = Number(row.dataset.minQuantity);
 		const maximum = Number(row.dataset.maxQuantity);
-		if (fixedBox && hasPackaging && changedField === box && capacity % units.valueAsNumber !== 0) units.value = 1;
-		const packSize = hasPackaging ? units.valueAsNumber : 1;
 		let error = '';
 		let capacityInfo = '';
 
 		if (units) {
+			if (fixedPack) {
+				units.value = packCapacity;
+			} else if (units.readOnly || (fixedBox && changedField === box && capacity % units.valueAsNumber !== 0)) {
+				units.value = 1;
+			}
+			units.readOnly = fixedPack;
 			units.disabled = !hasPackaging;
 			units.closest('label').hidden = !hasPackaging;
 			if (packCapacity > 0) units.max = packCapacity;
 			else units.removeAttribute('max');
-			if (hasPackaging && (!units.checkValidity() || !Number.isSafeInteger(packSize))) {
+			if (hasPackaging && (!units.checkValidity() || !Number.isSafeInteger(units.valueAsNumber))) {
 				error = units.validity.rangeOverflow ? packaging.dataset.capacityError : ek00VariantTable.packingQuantity;
 			}
 		}
+		const packSize = hasPackaging ? units.valueAsNumber : 1;
 		if (box) {
 			const packField = packs.closest('label');
 			packField.hidden = !hasBox;
@@ -332,6 +339,9 @@
 		if (!error && hasBox) {
 			const maxPacks = packSize > 0 ? Math.floor(capacity / packSize) : 0;
 			packs.max = maxPacks;
+			if (fixedPack && !fixedBox && changedField === packagingSelect && packs.valueAsNumber > maxPacks) {
+				packs.value = 1;
+			}
 			if (fixedBox) packs.value = capacity % packSize === 0 ? capacity / packSize : '';
 			const boxUnits = packs.valueAsNumber * packSize;
 			const totalUnits = boxUnits * boxCount.valueAsNumber;
@@ -348,7 +358,11 @@
 			const minPacked = Math.ceil(minimum / packSize) * packSize;
 			quantity.min = minPacked;
 			quantity.step = packSize;
-			if (units && changedField === units && Number(quantity.value) < minPacked && (maximum <= 0 || minPacked <= maximum)) quantity.value = minPacked;
+			if (fixedPack && changedField !== quantity && (Number(quantity.value) < minPacked || Number(quantity.value) % packSize !== 0)) {
+				quantity.value = minPacked;
+			} else if (units && changedField === units && Number(quantity.value) < minPacked && (maximum <= 0 || minPacked <= maximum)) {
+				quantity.value = minPacked;
+			}
 			if (!quantity.checkValidity() || Number(quantity.value) % packSize !== 0 || (maximum > 0 && Number(quantity.value) > maximum)) error = ek00VariantTable.packingQuantity;
 		}
 		status.textContent = error || capacityInfo;

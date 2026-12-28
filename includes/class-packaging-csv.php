@@ -23,7 +23,10 @@ final class Bricosat_Packaging_Csv {
 		}
 		$start = ftell( $stream );
 		$required = $is_box ? array( 'code', 'description', 'capacity', 'price' ) : array( 'code', 'description', 'surcharge' );
-		$allowed = array_merge( $required, array( 'size', 'image_id' ), $is_box ? array( 'fixed_quantity' ) : array( 'capacity' ) );
+		$allowed = array_merge( $required, array( 'size', 'image_id', 'fixed_quantity' ) );
+		if ( ! $is_box ) {
+			$allowed[] = 'capacity';
+		}
 		foreach ( array( ';', ',', "\t" ) as $delimiter ) {
 			fseek( $stream, $start );
 			$headers = fgetcsv( $stream, 0, $delimiter, '"', '' );

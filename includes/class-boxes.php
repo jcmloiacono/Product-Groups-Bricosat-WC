@@ -28,7 +28,8 @@ final class Bricosat_Boxes {
 	public static function from_request( $product, ?array $packaging, array $request, $quantity ) {
 		$submitted = $request[ self::FIELD ] ?? '';
 		$code = Evoklima_Packaging::code( $submitted );
-		$pack_size = $packaging ? self::positive_int( $request[ self::PACK_SIZE ] ?? 1 ) : 1;
+		$default_size = ! empty( $packaging['fixed_quantity'] ) ? $packaging['capacity'] : 1;
+		$pack_size = $packaging ? self::positive_int( $request[ self::PACK_SIZE ] ?? $default_size ) : 1;
 		if ( ! is_string( $submitted ) || ! $pack_size ) {
 			return self::quantity_error();
 		}
@@ -77,13 +78,18 @@ final class Bricosat_Boxes {
 	}
 
 	public static function pack_capacity_message( array $packaging ) {
+		if ( ! empty( $packaging['fixed_quantity'] ) ) {
+			/* translators: 1: packaging code, 2: fixed number of pieces per pack. */
+			return sprintf( __( 'La confezione %1$s deve contenere esattamente %2$d pezzi.', 'bricosat-group' ), $packaging['code'], $packaging['capacity'] );
+		}
 		/* translators: 1: packaging code, 2: maximum pieces per pack. */
 		return sprintf( __( 'La confezione %1$s può contenere al massimo %2$d pezzi.', 'bricosat-group' ), $packaging['code'], $packaging['capacity'] );
 	}
 
 	private static function pack_capacity_error( ?array $packaging, $pack_size ) {
 		$capacity = $packaging['capacity'] ?? 0;
-		return $capacity > 0 && $pack_size > $capacity
+		$invalid = ! empty( $packaging['fixed_quantity'] ) ? (int) $pack_size !== (int) $capacity : $pack_size > $capacity;
+		return $capacity > 0 && $invalid
 			? new WP_Error( 'ek00_pack_capacity', self::pack_capacity_message( $packaging ) )
 			: null;
 	}
