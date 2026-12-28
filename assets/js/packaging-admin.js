@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	const fields = editor.querySelectorAll('input[name]');
 	const code = editor.elements.namedItem('code');
 	const fixedQuantity = editor.elements.namedItem('fixed_quantity');
+	const capacity = editor.elements.namedItem('capacity');
+	const capacityRequired = capacity.required;
+	const capacityHelp = document.getElementById('ek00-packaging-capacity-help');
 	const capacityLabel = editor.querySelector('label[for="ek00-packaging-capacity"]');
 	const imageField = editor.elements.namedItem('image_id');
 	const preview = editor.querySelector('.ek00-packaging-image-preview');
@@ -63,11 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	function syncCapacityLabel() {
-		if (!fixedQuantity) return;
+		capacity.required = capacityRequired || fixedQuantity.checked;
+		if (capacityHelp) capacityHelp.hidden = fixedQuantity.checked;
 		capacityLabel.textContent = fixedQuantity.checked ? capacityLabel.dataset.fixedLabel : capacityLabel.dataset.maxLabel;
 	}
 
-	fixedQuantity?.addEventListener('change', syncCapacityLabel);
+	fixedQuantity.addEventListener('change', syncCapacityLabel);
 
 	function openEditor(row, trigger) {
 		editingRow = row;
@@ -176,8 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		for (const label of row.querySelectorAll('[data-packaging-label]')) {
 			label.textContent = rowField(row, label.dataset.packagingLabel).value;
 		}
-		const boxRule = row.querySelector('[data-box-rule]');
-		if (boxRule) boxRule.textContent = fixedQuantity.checked ? boxRule.dataset.fixedLabel : boxRule.dataset.maxLabel;
+		const rule = row.querySelector('[data-capacity-rule]');
+		rule.hidden = !rowField(row, 'capacity').value;
+		rule.textContent = fixedQuantity.checked ? rule.dataset.fixedLabel : rule.dataset.maxLabel;
 		row.querySelector('[data-select-packaging]').setAttribute('aria-label', selectAll.dataset.rowLabel.replace('%s', code.value));
 		const image = preview.querySelector('img');
 		const rowPreview = row.querySelector('.ek00-packaging-image-preview');

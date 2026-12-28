@@ -17,11 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		/* translators: 1: packaging description, 2: price per pack. */
 		$caption = sprintf( __( '%1$s · %2$s/conf.', 'bricosat-group' ), $option['description'], $price );
 		$capacity = (int) ( $option['capacity'] ?? 0 );
+		$fixed = ! empty( $option['fixed_quantity'] );
 		if ( $capacity > 0 ) {
-			/* translators: %d: maximum pieces per pack. */
-			$caption .= ' · ' . sprintf( __( 'Max %d pz/conf.', 'bricosat-group' ), $capacity );
+			/* translators: %d: fixed or maximum number of pieces per pack. */
+			$caption .= ' · ' . sprintf( $fixed ? __( 'Qtà fissa %d pz/conf.', 'bricosat-group' ) : __( 'Max %d pz/conf.', 'bricosat-group' ), $capacity );
 		}
 		?>
-		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $caption ); ?>"<?php if ( $capacity > 0 ) : ?> data-capacity="<?php echo esc_attr( $capacity ); ?>" data-capacity-error="<?php echo esc_attr( Bricosat_Boxes::pack_capacity_message( $option ) ); ?>"<?php endif; ?><?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
+		<option value="<?php echo esc_attr( $option['code'] ); ?>" data-description="<?php echo esc_attr( $caption ); ?>"<?php if ( $capacity > 0 ) : ?> data-capacity="<?php echo esc_attr( $capacity ); ?>" data-fixed-quantity="<?php echo $fixed ? '1' : '0'; ?>" data-capacity-error="<?php echo esc_attr( Bricosat_Boxes::pack_capacity_message( $option ) ); ?>"<?php endif; ?><?php if ( '' !== $size ) : ?> data-size="<?php echo esc_attr( $size ); ?>"<?php endif; ?><?php if ( $image_url ) : ?> data-image="<?php echo esc_url( $image_url ); ?>"<?php endif; ?>><?php echo esc_html( $label ); ?></option>
 	<?php endforeach; ?>
 </select>
